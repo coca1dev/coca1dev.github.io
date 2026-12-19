@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'sha256-ZFV6j+V9KN081yUmFWfTYQ2R2Otb2Vu4JEIfHada36Q='; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f2f0ec" />
+<meta name="description" content="ГРАНИ — концепт сайта барбершопа на Покровке: форма важнее шума, стрижка и борода без лишних слов." />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="author" content="Петриченко Дмитрий Сергеевич" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://coca1dev.github.io/barbershop.html" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:site_name" content="Сайты под ключ" />
+<meta property="og:url" content="https://coca1dev.github.io/barbershop.html" />
+<meta property="og:title" content="ГРАНИ — концепт сайта барбершопа на Покровке" />
+<meta property="og:description" content="Форма важнее шума: стрижка, борода и запись онлайн. Учебный концепт сайта барбершопа, бренд вымышленный." />
+<meta property="og:image" content="https://coca1dev.github.io/images/og/barbershop.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Первый экран концепта сайта барбершопа «ГРАНИ»" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="ГРАНИ — концепт сайта барбершопа на Покровке" />
+<meta name="twitter:description" content="Форма важнее шума: стрижка, борода и запись онлайн. Учебный концепт сайта барбершопа, бренд вымышленный." />
+<meta name="twitter:image" content="https://coca1dev.github.io/images/og/barbershop.jpg" />
+<title>ГРАНИ — барбершоп на Покровке</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2f0ec'/%3E%3Crect x='7' y='7' width='18' height='18' fill='none' stroke='%230d0c0b' stroke-width='2'/%3E%3Cpath d='M7 23 23 7' stroke='%230d0c0b' stroke-width='2'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --fg:#0d0c0b;
+    --fg-soft:rgba(13,12,11,.64);
+    --fg-faint:rgba(13,12,11,.42);
+    --shade:#f2f0ec;
+    --rule:rgba(13,12,11,.16);
+    --ease:cubic-bezier(.22,.61,.36,1);
+    --pill-bg:#0a0908;
+    --pill-fg:#ffffff;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{ -webkit-text-size-adjust:100%; scrollbar-gutter:stable; }
+  html.booking-open{ overflow:hidden; }
+
+  body{
+    background:var(--shade);
+    color:var(--fg);
+    font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow-x:hidden;
+  }
+
+  /* ---------- fixed background video ---------- */
+
+  .stage{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    overflow:hidden;
+    background:var(--shade);
+  }
+
+  .stage video{
+    position:absolute;
+    top:50%; left:50%;
+    width:100%; height:100%;
+    transform:translate(-50%,-50%) scale(1.02);
+    object-fit:cover;
+    filter:contrast(1.02);
+    will-change:transform;
+  }
+
+  /* The clip is light paper end to end, so this stays deliberately light — just
+     enough of a wash to settle the texture back and let the dark type sit on top,
+     heavier at the top and bottom edges where the nav and footer sit. */
+  .veil{
+    position:absolute;
+    inset:0;
+    background:
+      linear-gradient(to bottom, rgba(242,240,236,.62) 0%, rgba(242,240,236,.12) 22%, rgba(242,240,236,.12) 78%, rgba(242,240,236,.66) 100%),
+      radial-gradient(100% 80% at 50% 48%, rgba(242,240,236,0) 0%, rgba(242,240,236,.34) 100%),
+      rgba(242,240,236,.20);
+    pointer-events:none;
+  }
+
+  /* very fine grain so the flat wash doesn't band */
+  .grain{
+    position:absolute;
+    inset:-50%;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>");
+    opacity:.13;
+    mix-blend-mode:multiply;
+    pointer-events:none;
+  }
+
+  /* ---------- chrome ---------- */
+
+  .chrome{
+    position:fixed;
+    left:0; right:0;
+    top:0;
+    z-index:40;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:
+      max(14px, calc(env(safe-area-inset-top, 0px) + 12px))
+      clamp(16px, 3.4vw, 44px)
+      14px;
+    background:linear-gradient(
+      to bottom,
+      rgba(242,240,236,.94) 0%,
+      rgba(242,240,236,.78) 72%,
+      rgba(242,240,236,0) 100%
+    );
+  }
+
+  .mark{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:15px;
+    letter-spacing:-.012em;
+    color:var(--fg);
+    min-width:0;
+    flex-shrink:1;
+    text-decoration:none;
+  }
+  .mark:focus-visible{
+    outline:2px solid var(--fg);
+    outline-offset:3px;
+  }
+
+  .mark-star{ opacity:.85; }
+
+  .nav{
+    display:flex;
+    align-items:center;
+    gap:clamp(14px, 2.4vw, 32px);
+    flex-shrink:0;
+  }
+  .nav a:not(.pill){
+    color:var(--fg);
+    text-decoration:none;
+    font-size:14.5px;
+    letter-spacing:-.008em;
+    opacity:.88;
+    transition:opacity .3s var(--ease);
+  }
+  .nav a:not(.pill):hover{ opacity:1; }
+
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    height:40px;
+    padding:0 21px;
+    border-radius:999px;
+    background:var(--pill-bg);
+    color:var(--pill-fg);
+    font-family:inherit;
+    font-size:14.5px;
+    font-weight:500;
+    line-height:1;
+    letter-spacing:-.008em;
+    text-decoration:none;
+    white-space:nowrap;
+    cursor:pointer;
+    -webkit-appearance:none;
+    appearance:none;
+    opacity:1;
+    border:1px solid rgba(10,9,8,.12);
+    box-shadow:0 1px 0 rgba(255,255,255,.10) inset;
+    -webkit-text-fill-color:var(--pill-fg);
+    transition:transform .4s var(--ease), background .3s var(--ease), color .3s var(--ease);
+  }
+  .nav .pill{
+    color:#fff;
+    -webkit-text-fill-color:#fff;
+  }
+  .pill:hover,
+  .pill:focus-visible{
+    transform:translateY(-2px);
+    background:#000;
+    color:#fff;
+    -webkit-text-fill-color:#fff;
+  }
+  .pill:focus-visible{
+    outline:2px solid var(--fg);
+    outline-offset:2px;
+  }
+
+  .foot{
+    position:fixed;
+    bottom:0; left:0; right:0;
+    z-index:40;
+    display:flex;
+    justify-content:center;
+    padding:
+      14px
+      clamp(16px, 4vw, 24px)
+      max(16px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    font-size:12px;
+    line-height:1.45;
+    letter-spacing:.02em;
+    color:var(--fg-faint);
+    text-align:center;
+    pointer-events:none;
+    background:linear-gradient(
+      to top,
+      rgba(242,240,236,.92) 0%,
+      rgba(242,240,236,.72) 72%,
+      rgba(242,240,236,0) 100%
+    );
+  }
+
+  /* scroll progress hairline */
+  .meter{
+    position:fixed;
+    top:0; left:0;
+    z-index:50;
+    height:2px;
+    width:100%;
+    transform:scaleX(0);
+    transform-origin:0 50%;
+    background:var(--fg);
+    opacity:.55;
+  }
+
+  /* ---------- panels ---------- */
+
+  .panels{
+    position:fixed;
+    inset:0;
+    z-index:20;
+    pointer-events:none;
+  }
+
+  .panel{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:
+      max(104px, calc(env(safe-area-inset-top, 0px) + 88px))
+      clamp(20px, 5vw, 60px)
+      max(96px, calc(env(safe-area-inset-bottom, 0px) + 80px));
+    opacity:0;
+    will-change:opacity,transform;
+  }
+
+  .eyebrow{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:6px 12px;
+    font-size:12.5px;
+    letter-spacing:.045em;
+    color:var(--fg-soft);
+    margin-bottom:clamp(16px,2vw,22px);
+    max-width:min(46ch, 100%);
+    text-align:center;
+  }
+
+  h1{
+    font-weight:400;
+    font-size:clamp(34px, 7.1vw, 104px);
+    line-height:.98;
+    letter-spacing:-.036em;
+    max-width:15ch;
+    text-wrap:balance;
+  }
+
+  .sub{
+    margin-top:clamp(18px,2.2vw,28px);
+    font-size:clamp(15px,1.28vw,19px);
+    line-height:1.5;
+    letter-spacing:-.008em;
+    color:var(--fg-soft);
+    max-width:min(46ch, 100%);
+    text-wrap:pretty;
+  }
+
+  .cta{
+    margin-top:clamp(28px,3.4vw,44px);
+    width:100%;
+    display:flex;
+    justify-content:center;
+  }
+  .cta .pill{
+    height:48px;
+    padding:0 27px;
+    font-size:15px;
+    max-width:min(100%, 320px);
+  }
+
+  /* ---------- preloader ---------- */
+
+  .boot{
+    position:fixed;
+    inset:0;
+    z-index:90;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    background:var(--shade);
+    transition:opacity .7s var(--ease), visibility .7s;
+  }
+  .boot.done{ opacity:0; visibility:hidden; }
+  .boot p{ font-size:12.5px; letter-spacing:.05em; color:var(--fg-faint); }
+  .bar{ width:150px; height:1px; background:var(--rule); overflow:hidden; }
+  .bar i{ display:block; height:100%; width:100%; background:var(--fg); transform:scaleX(0); transform-origin:0 50%; }
+
+  /* ---------- scroll track ---------- */
+
+  .track{ position:relative; z-index:1; height:560vh; min-height:3200px; }
+
+  /* ---------- booking dialog ---------- */
+
+  .booking{
+    position:fixed;
+    inset:0;
+    width:100vw;
+    height:100vh;
+    height:100dvh;
+    max-width:none;
+    max-height:none;
+    margin:0;
+    padding:0;
+    border:0;
+    background:var(--shade);
+    color:var(--fg);
+    font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;
+    font-weight:400;
+    overflow:hidden;
+    opacity:0;
+    transform:translateY(26px);
+    transition:opacity .42s var(--ease), transform .56s var(--ease);
+  }
+  .booking.is-open{ opacity:1; transform:none; }
+  .booking.is-closing{ opacity:0; transform:translateY(18px); }
+  .booking::backdrop{ background:rgba(13,12,11,.36); }
+
+  .booking__scroll{
+    position:relative;
+    height:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scroll-behavior:smooth;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .booking__grain{
+    position:fixed;
+    inset:0;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>");
+    opacity:.10;
+    mix-blend-mode:multiply;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* faint seal ring, echoing the circular mirror in the hero clip */
+  .booking__decor{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:0;
+  }
+  .booking__seal{
+    position:absolute;
+    top:-300px;
+    left:50%;
+    width:760px;
+    height:760px;
+    margin-left:-380px;
+    border:1px solid rgba(13,12,11,.07);
+    border-radius:50%;
+  }
+  .booking__seal::before{
+    content:"";
+    position:absolute;
+    inset:26px;
+    border:1px solid rgba(13,12,11,.05);
+    border-radius:50%;
+  }
+
+  .booking__bar{
+    position:sticky;
+    top:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:
+      max(14px, calc(env(safe-area-inset-top, 0px) + 12px))
+      clamp(16px, 3.4vw, 44px)
+      14px;
+    background:rgba(242,240,236,.90);
+    -webkit-backdrop-filter:blur(12px);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(13,12,11,.08);
+  }
+  .booking__brand{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:15px;
+    letter-spacing:-.012em;
+    min-width:0;
+    white-space:nowrap;
+  }
+  .booking__brand-star{ opacity:.85; }
+  .booking__bar-right{
+    display:flex;
+    align-items:center;
+    gap:clamp(10px, 2vw, 22px);
+    flex-shrink:0;
+  }
+  .booking__step{
+    font-size:12.5px;
+    letter-spacing:.045em;
+    color:var(--fg-faint);
+    white-space:nowrap;
+  }
+  .booking__close{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    height:40px;
+    padding:0 15px 0 18px;
+    border-radius:999px;
+    border:1px solid var(--rule);
+    background:transparent;
+    color:var(--fg);
+    font-family:inherit;
+    font-size:14px;
+    line-height:1;
+    letter-spacing:-.008em;
+    cursor:pointer;
+    transition:background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease);
+  }
+  .booking__close:hover{
+    background:var(--fg);
+    border-color:var(--fg);
+    color:var(--shade);
+    transform:translateY(-1px);
+  }
+  .booking__close:focus-visible{ outline:2px solid var(--fg); outline-offset:2px; }
+  .booking__close-x{ font-size:16px; line-height:1; margin-top:-1px; }
+
+  .booking__progress{
+    position:absolute;
+    left:0; right:0; bottom:-1px;
+    height:2px;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .booking__progress i{
+    display:block;
+    height:100%;
+    width:100%;
+    background:var(--fg);
+    opacity:.75;
+    transform:scaleX(.5);
+    transform-origin:0 50%;
+    transition:transform .55s var(--ease);
+  }
+
+  .booking__main{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:920px;
+    margin:0 auto;
+    padding:
+      clamp(36px, 6vw, 72px)
+      clamp(18px, 4vw, 32px)
+      max(64px, calc(env(safe-area-inset-bottom, 0px) + 48px));
+  }
+
+  .booking__pane{
+    opacity:1;
+    transform:none;
+    transition:opacity .28s var(--ease), transform .44s var(--ease);
+  }
+  .booking__pane[hidden]{ display:none; }
+  .booking__pane.is-leaving{ opacity:0; transform:translateY(-10px); }
+  .booking__pane.is-entering{ opacity:0; transform:translateY(18px); }
+  .booking__pane > .eyebrow{ margin-left:auto; margin-right:auto; }
+
+  .booking__title{
+    font-weight:400;
+    font-size:clamp(30px, 5.6vw, 70px);
+    line-height:.99;
+    letter-spacing:-.036em;
+    max-width:17ch;
+    margin:0 auto;
+    text-align:center;
+    text-wrap:balance;
+  }
+  .booking__title:focus{ outline:none; }
+
+  .booking__lead{
+    margin:clamp(14px, 1.8vw, 20px) auto 0;
+    max-width:44ch;
+    text-align:center;
+    color:var(--fg-soft);
+    font-size:clamp(15px, 1.15vw, 17px);
+    line-height:1.5;
+    letter-spacing:-.008em;
+    text-wrap:pretty;
+  }
+
+  .booking__form{ margin-top:clamp(32px, 4.5vw, 52px); text-align:left; }
+
+  .bk-group{
+    border:0;
+    padding:0;
+    margin:0 0 clamp(26px, 3.2vw, 36px);
+    min-width:0;
+  }
+  .bk-legend{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    width:100%;
+    padding:0 0 12px;
+    margin-bottom:16px;
+    border-bottom:1px solid var(--rule);
+    font-size:15px;
+    font-weight:500;
+    letter-spacing:-.01em;
+    color:var(--fg);
+  }
+  .bk-num{
+    font-size:11.5px;
+    font-weight:400;
+    letter-spacing:.05em;
+    color:var(--fg-faint);
+    font-variant-numeric:tabular-nums;
+  }
+
+  .bk-choices{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:12px;
+  }
+  .choice{ position:relative; display:block; cursor:pointer; }
+  .choice input,
+  .chip input{
+    position:absolute;
+    width:1px; height:1px;
+    opacity:0;
+    pointer-events:none;
+  }
+  .choice__box{
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    gap:7px;
+    padding:18px 20px;
+    border:1px solid var(--rule);
+    border-radius:20px;
+    background:rgba(255,255,255,.32);
+    transition:background .28s var(--ease), color .28s var(--ease), border-color .28s var(--ease), transform .35s var(--ease);
+  }
+  .choice:hover .choice__box{
+    transform:translateY(-2px);
+    border-color:rgba(13,12,11,.36);
+  }
+  .choice input:checked + .choice__box{
+    background:var(--fg);
+    border-color:var(--fg);
+    color:var(--shade);
+    transform:none;
+  }
+  .choice input:focus-visible + .choice__box{ outline:2px solid var(--fg); outline-offset:3px; }
+  .choice__top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .choice__name{ font-size:17px; font-weight:500; letter-spacing:-.014em; }
+  .choice__price{ font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .choice__meta{ font-size:12.5px; letter-spacing:.01em; color:var(--fg-faint); }
+  .choice input:checked + .choice__box .choice__meta{ color:rgba(242,240,236,.58); }
+  .choice__desc{
+    font-size:13.5px;
+    line-height:1.45;
+    letter-spacing:-.004em;
+    color:var(--fg-soft);
+    text-wrap:pretty;
+  }
+  .choice input:checked + .choice__box .choice__desc{ color:rgba(242,240,236,.72); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:9px; }
+  .chip{ position:relative; display:block; cursor:pointer; }
+  .chip__box{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:0 18px;
+    border:1px solid var(--rule);
+    border-radius:999px;
+    background:rgba(255,255,255,.32);
+    font-size:14px;
+    line-height:1.15;
+    letter-spacing:-.008em;
+    white-space:nowrap;
+    transition:background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), transform .3s var(--ease);
+  }
+  .chip:hover .chip__box{
+    border-color:rgba(13,12,11,.36);
+    transform:translateY(-1px);
+  }
+  .chip input:checked + .chip__box{
+    background:var(--fg);
+    border-color:var(--fg);
+    color:var(--shade);
+    transform:none;
+  }
+  .chip input:focus-visible + .chip__box{ outline:2px solid var(--fg); outline-offset:3px; }
+  .chip__sub{ font-size:11.5px; opacity:.55; letter-spacing:.02em; }
+  .chip input:checked + .chip__box .chip__sub{ opacity:.62; }
+
+  .chip--day .chip__box{
+    flex-direction:column;
+    gap:2px;
+    min-width:76px;
+    min-height:58px;
+    padding:8px 12px 9px;
+  }
+  .chip--day .chip__w{
+    font-size:10.5px;
+    letter-spacing:.04em;
+    color:var(--fg-soft);
+  }
+  .chip--day .chip__d{ font-size:14.5px; font-weight:500; letter-spacing:-.01em; }
+  .chip--day input:checked + .chip__box .chip__w{ color:rgba(242,240,236,.60); }
+
+  .bk-error{
+    margin-top:10px;
+    color:#9b3526;
+    font-size:13.5px;
+    line-height:1.4;
+  }
+  .bk-error[hidden]{ display:none; }
+
+  .bk-summary{
+    width:100%;
+    margin:clamp(28px, 3.5vw, 38px) auto clamp(24px, 3vw, 32px);
+    padding:22px 24px 16px;
+    border:1px solid var(--rule);
+    border-radius:20px;
+    background:rgba(255,255,255,.36);
+    text-align:left;
+  }
+  .bk-summary__head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    padding-bottom:10px;
+    margin-bottom:4px;
+    border-bottom:1px solid var(--rule);
+  }
+  .bk-summary__title{
+    font-size:11.5px;
+    letter-spacing:.055em;
+    color:var(--fg-faint);
+  }
+  .bk-summary__edit{
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    margin:-10px 0;
+    border:0;
+    background:transparent;
+    padding:0 2px;
+    color:var(--fg);
+    font-family:inherit;
+    font-size:13.5px;
+    line-height:1.25;
+    letter-spacing:-.006em;
+    text-decoration:underline;
+    text-underline-offset:4px;
+    cursor:pointer;
+    transition:opacity .25s var(--ease);
+  }
+  .bk-summary__edit:hover{ opacity:.6; }
+  .bk-summary__edit:focus-visible{ outline:2px solid var(--fg); outline-offset:3px; }
+  .bk-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:20px;
+    padding:10px 0;
+    border-bottom:1px solid rgba(13,12,11,.08);
+    font-size:14.5px;
+    line-height:1.4;
+  }
+  .bk-row__k{ flex-shrink:0; color:var(--fg-soft); }
+  .bk-row__v{ text-align:right; letter-spacing:-.008em; text-wrap:pretty; }
+  .bk-row--total{
+    margin-top:2px;
+    padding-top:13px;
+    border-top:1px solid var(--rule);
+    border-bottom:0;
+    font-size:16px;
+    font-weight:500;
+  }
+  .bk-row--total .bk-row__k{ color:var(--fg); }
+
+  .bk-fields{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:16px;
+  }
+  .bk-field{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .bk-field--wide{ grid-column:1 / -1; }
+  .bk-label{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+    font-size:13.5px;
+    letter-spacing:-.004em;
+    color:var(--fg-soft);
+  }
+  .bk-label span{ color:var(--fg-faint); font-size:12.5px; }
+  .bk-input{
+    width:100%;
+    min-height:52px;
+    padding:0 16px;
+    border:1px solid var(--rule);
+    border-radius:14px;
+    background:rgba(255,255,255,.40);
+    color:var(--fg);
+    font-family:inherit;
+    font-size:16px;
+    letter-spacing:-.008em;
+    transition:border-color .25s var(--ease), background .25s var(--ease), box-shadow .25s var(--ease);
+  }
+  .bk-input::placeholder{ color:var(--fg-faint); opacity:1; }
+  .bk-input:hover{ border-color:rgba(13,12,11,.34); }
+  .bk-input:focus{
+    outline:none;
+    border-color:var(--fg);
+    background:rgba(255,255,255,.62);
+    box-shadow:0 0 0 1px var(--fg);
+  }
+  textarea.bk-input{
+    min-height:104px;
+    padding:14px 16px;
+    line-height:1.45;
+    resize:vertical;
+  }
+  .bk-field.has-error .bk-input{
+    border-color:#9b3526;
+    box-shadow:0 0 0 1px #9b3526;
+  }
+  .bk-field-error{
+    color:#9b3526;
+    font-size:13px;
+    line-height:1.4;
+  }
+  .bk-field-error[hidden]{ display:none; }
+
+  .bk-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-top:clamp(24px, 3vw, 34px);
+  }
+  .bk-actions .pill{
+    height:48px;
+    padding:0 26px;
+    font-size:15px;
+  }
+  .bk-actions--end{ justify-content:flex-end; }
+  .bk-link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:44px;
+    padding:6px 0;
+    border:0;
+    background:transparent;
+    color:var(--fg-soft);
+    font-family:inherit;
+    font-size:14.5px;
+    line-height:1.2;
+    letter-spacing:-.008em;
+    cursor:pointer;
+    transition:color .25s var(--ease);
+  }
+  .bk-link:hover{ color:var(--fg); }
+  .bk-link:focus-visible{ outline:2px solid var(--fg); outline-offset:3px; }
+  .bk-note{
+    margin-top:16px;
+    color:var(--fg-faint);
+    font-size:12.5px;
+    line-height:1.45;
+    text-align:center;
+  }
+
+  .booking__pane--done{ text-align:center; }
+  .bk-done-seal{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:74px;
+    height:74px;
+    margin:0 auto 24px;
+    border:1px solid var(--fg);
+    border-radius:50%;
+    transition:opacity .5s var(--ease) .08s, transform .6s var(--ease) .08s;
+  }
+  .booking__pane--done.is-entering .bk-done-seal{
+    opacity:0;
+    transform:scale(.86);
+  }
+  .booking__pane--done .eyebrow{ margin-bottom:16px; }
+  .booking__pane--done .bk-summary{ margin-top:clamp(26px, 3.4vw, 36px); }
+  .bk-actions--done{
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .bk-actions--done .pill{ min-width:240px; }
+
+  @media (max-width:900px){
+    .veil{
+      background:
+        linear-gradient(to bottom, rgba(242,240,236,.72) 0%, rgba(242,240,236,.18) 24%, rgba(242,240,236,.18) 76%, rgba(242,240,236,.74) 100%),
+        radial-gradient(100% 80% at 50% 48%, rgba(242,240,236,0) 0%, rgba(242,240,236,.40) 100%),
+        rgba(242,240,236,.24);
+    }
+  }
+
+  @media (max-width:720px){
+    .nav a:not(.pill){ display:none; }
+
+    .mark{ font-size:14px; }
+
+    .nav .pill{
+      height:38px;
+      padding:0 16px;
+      font-size:13.5px;
+    }
+
+    h1{
+      max-width:12ch;
+      font-size:clamp(30px, 9.8vw, 52px);
+    }
+
+    .sub{
+      font-size:15px;
+      max-width:34ch;
+    }
+
+    .panel{
+      padding:
+        max(92px, calc(env(safe-area-inset-top, 0px) + 76px))
+        18px
+        max(88px, calc(env(safe-area-inset-bottom, 0px) + 72px));
+    }
+
+    .foot{
+      width:100%;
+      font-size:11px;
+    }
+  }
+
+  @media (max-width:420px){
+    .mark-star{ display:none; }
+
+    .nav .pill{
+      height:36px;
+      padding:0 14px;
+      font-size:13px;
+    }
+
+    h1{
+      max-width:11ch;
+      font-size:clamp(28px, 10.5vw, 40px);
+    }
+
+    .eyebrow{
+      font-size:11px;
+      letter-spacing:.04em;
+      max-width:28ch;
+    }
+
+    .cta .pill{
+      width:100%;
+      max-width:280px;
+      height:44px;
+      padding:0 20px;
+      font-size:14px;
+    }
+  }
+
+  @media (max-height:520px) and (orientation:landscape){
+    .panel{
+      padding:
+        max(72px, calc(env(safe-area-inset-top, 0px) + 56px))
+        24px
+        max(64px, calc(env(safe-area-inset-bottom, 0px) + 48px));
+    }
+
+    h1{ font-size:clamp(28px, 8vh, 44px); }
+
+    .sub{
+      margin-top:12px;
+      font-size:14px;
+    }
+
+    .cta{ margin-top:16px; }
+  }
+
+  @media (max-width:720px){
+    .booking__bar{
+      padding:
+        max(12px, calc(env(safe-area-inset-top, 0px) + 10px))
+        16px
+        12px;
+    }
+    .booking__step{ font-size:11.5px; }
+    .booking__close{ height:44px; padding:0 14px 0 16px; font-size:13.5px; }
+    .booking__main{
+      padding:
+        30px
+        18px
+        max(56px, calc(env(safe-area-inset-bottom, 0px) + 40px));
+    }
+    .booking__seal{ top:-340px; width:560px; height:560px; margin-left:-280px; }
+    .booking__title{ font-size:clamp(28px, 9.4vw, 46px); max-width:14ch; }
+    .booking__lead{ font-size:15px; max-width:32ch; }
+    .booking__form{ margin-top:30px; }
+    .bk-choices{ grid-template-columns:1fr; }
+    .bk-fields{ grid-template-columns:1fr; }
+    .bk-summary{ padding:18px 18px 14px; }
+    .bk-row{ font-size:14px; gap:14px; }
+    .bk-actions .pill{ height:46px; }
+  }
+
+  @media (max-width:420px){
+    .booking__brand{ font-size:14px; }
+    .booking__brand-star{ display:none; }
+    .booking__step{ font-size:11px; }
+    .booking__close{ height:44px; padding:0 12px 0 14px; font-size:13px; }
+    .booking__title{ font-size:clamp(26px, 10.4vw, 38px); }
+    .bk-legend{ font-size:14.5px; }
+    .choice__box{ padding:16px 17px; }
+    .bk-actions{
+      flex-direction:column-reverse;
+      align-items:stretch;
+    }
+    .bk-actions .pill{ width:100%; max-width:100%; }
+    .bk-actions .bk-link{ align-self:center; justify-content:center; }
+    .bk-actions--done{ align-items:center; }
+    .bk-actions--done .pill{ width:100%; max-width:280px; }
+    .chip--day .chip__box{ min-width:68px; padding:8px 10px 9px; }
+    .bk-done-seal{ width:64px; height:64px; margin-bottom:20px; }
+  }
+
+  @media (max-height:520px) and (orientation:landscape){
+    .booking__main{ padding-top:22px; padding-bottom:40px; }
+    .booking__title{ font-size:clamp(26px, 7.4vh, 40px); max-width:20ch; }
+    .booking__lead{ margin-top:10px; font-size:14px; }
+    .booking__form{ margin-top:22px; }
+    .bk-done-seal{ width:52px; height:52px; margin-bottom:14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .boot,
+    .pill,
+    .nav a:not(.pill),
+    .booking,
+    .booking__pane,
+    .booking__progress i,
+    .booking__close,
+    .choice__box,
+    .chip__box,
+    .bk-done-seal,
+    .bk-input{ transition:none !important; }
+    .booking__scroll{ scroll-behavior:auto; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://coca1dev.github.io/barbershop.html#page",
+      "url": "https://coca1dev.github.io/barbershop.html",
+      "name": "ГРАНИ — концепт сайта барбершопа на Покровке",
+      "description": "Учебный концепт сайта барбершопа «ГРАНИ»: стрижка, борода, запись онлайн. Бренд, цены и контакты вымышленные.",
+      "inLanguage": "ru-RU",
+      "genre": "Учебный концепт сайта",
+      "isPartOf": { "@id": "https://coca1dev.github.io/#website" },
+      "creator": { "@id": "https://coca1dev.github.io/#person" },
+      "primaryImageOfPage": "https://coca1dev.github.io/images/og/barbershop.jpg",
+      "breadcrumb": { "@id": "https://coca1dev.github.io/barbershop.html#breadcrumb" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://coca1dev.github.io/barbershop.html#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Главная", "item": "https://coca1dev.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Работы", "item": "https://coca1dev.github.io/works.html" },
+        { "@type": "ListItem", "position": 3, "name": "Барбершоп «ГРАНИ»", "item": "https://coca1dev.github.io/barbershop.html" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+  <div class="boot" id="boot">
+    <div class="bar"><i id="bootBar"></i></div>
+    <p id="bootPct">ЗАГРУЗКА 0%</p>
+  </div>
+
+  <div class="stage">
+    <video id="clip" muted playsinline preload="auto" disablepictureinpicture></video>
+    <div class="veil"></div>
+    <div class="grain"></div>
+  </div>
+
+  <i class="meter" id="meter"></i>
+
+  <header class="chrome">
+    <a class="mark" href="works.html" aria-label="ГРАНИ — вернуться ко всем работам"><span class="mark-star" aria-hidden="true">&#10037;</span>ГРАНИ</a>
+    <nav class="nav" aria-label="Навигация">
+      <a href="works.html">Работы</a>
+      <a href="#visit">О нас</a>
+      <button class="pill" type="button" data-booking-open>Записаться</button>
+    </nav>
+  </header>
+
+  <main class="panels">
+
+    <section class="panel" id="board" data-panel>
+      <p class="eyebrow">Барбершоп <span>&middot;</span> Покровка, 17</p>
+      <h1>Форма важнее<br />шума.</h1>
+      <p class="sub">Два кресла, три мастера и запись, которая занимает минуту.</p>
+      <div class="cta"><button class="pill" type="button" data-booking-open>Записаться</button></div>
+    </section>
+
+    <section class="panel" id="visit" data-panel>
+      <p class="eyebrow">В кресле</p>
+      <h1>Сначала форма.<br />Потом детали.</h1>
+      <p class="sub">Смотрим на рост волос, привычку укладывать и сколько времени вы готовы тратить утром.</p>
+      <div class="cta"><button class="pill" type="button" data-booking-open>Выбрать время</button></div>
+    </section>
+
+    <section class="panel" id="order" data-panel>
+      <p class="eyebrow">После</p>
+      <h1>Уходит чисто.<br />Остаётся характер.</h1>
+      <p class="sub">Борода, виски, контур. Без «как в прошлый раз» на глаз.</p>
+      <div class="cta"><a class="pill" href="tel:+74951201717">Позвонить</a></div>
+    </section>
+
+  </main>
+
+  <footer class="foot">Покровка, 17 &nbsp;&middot;&nbsp; Вт–Вс, 10:00–22:00</footer>
+
+  <div class="track"></div>
+
+  <dialog class="booking" id="bookingDialog" aria-label="Запись в барбершоп ГРАНИ">
+    <div class="booking__scroll" id="bookingScroll">
+      <div class="booking__grain" aria-hidden="true"></div>
+      <div class="booking__decor" aria-hidden="true"><div class="booking__seal"></div></div>
+
+      <header class="booking__bar">
+        <div class="booking__brand"><span class="booking__brand-star" aria-hidden="true">&#10037;</span>ГРАНИ</div>
+        <div class="booking__bar-right">
+          <span class="booking__step" id="bookingStep">Шаг 1 из 2</span>
+          <button class="booking__close" type="button" data-booking-close>Закрыть <span class="booking__close-x" aria-hidden="true">&times;</span></button>
+        </div>
+        <div class="booking__progress" aria-hidden="true"><i id="bookingProgress"></i></div>
+      </header>
+
+      <main class="booking__main">
+
+        <section class="booking__pane" id="paneService" data-pane="service">
+          <p class="eyebrow">Запись <span>&middot;</span> Покровка, 17</p>
+          <h2 class="booking__title">Выберите услугу,<br />мастера и время.</h2>
+          <p class="booking__lead">Три коротких шага. Администратор подтвердит запись звонком.</p>
+
+          <form class="booking__form" id="bookingForm" novalidate>
+            <fieldset class="bk-group" data-group="service">
+              <legend class="bk-legend"><span class="bk-num">01</span> Услуга</legend>
+              <div class="bk-choices">
+                <label class="choice">
+                  <input type="radio" name="service" value="cut" data-label="Стрижка" data-price="3500" data-duration="60" />
+                  <span class="choice__box">
+                    <span class="choice__top"><span class="choice__name">Стрижка</span><span class="choice__price">3 500 ₽</span></span>
+                    <span class="choice__meta">60 минут</span>
+                    <span class="choice__desc">Форма под рост волос и привычку укладывать.</span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="service" value="cut-beard" data-label="Стрижка + борода" data-price="5200" data-duration="90" />
+                  <span class="choice__box">
+                    <span class="choice__top"><span class="choice__name">Стрижка + борода</span><span class="choice__price">5 200 ₽</span></span>
+                    <span class="choice__meta">90 минут</span>
+                    <span class="choice__desc">Полный контур, мытьё и финальная укладка.</span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="service" value="beard" data-label="Борода и контур" data-price="2200" data-duration="45" />
+                  <span class="choice__box">
+                    <span class="choice__top"><span class="choice__name">Борода и контур</span><span class="choice__price">2 200 ₽</span></span>
+                    <span class="choice__meta">45 минут</span>
+                    <span class="choice__desc">Коррекция формы, горячее полотенце, уход.</span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="service" value="father-son" data-label="Отец и сын" data-price="5000" data-duration="75" />
+                  <span class="choice__box">
+                    <span class="choice__top"><span class="choice__name">Отец и сын</span><span class="choice__price">5 000 ₽</span></span>
+                    <span class="choice__meta">75 минут</span>
+                    <span class="choice__desc">Две стрижки подряд, без суеты.</span>
+                  </span>
+                </label>
+              </div>
+              <p class="bk-error" data-error="service" role="alert" hidden></p>
+            </fieldset>
+
+            <fieldset class="bk-group" data-group="master">
+              <legend class="bk-legend"><span class="bk-num">02</span> Мастер</legend>
+              <div class="chips">
+                <label class="chip">
+                  <input type="radio" name="master" value="artem" data-label="Артём" />
+                  <span class="chip__box">Артём <span class="chip__sub">стрижки</span></span>
+                </label>
+                <label class="chip">
+                  <input type="radio" name="master" value="lev" data-label="Лев" />
+                  <span class="chip__box">Лев <span class="chip__sub">борода</span></span>
+                </label>
+                <label class="chip">
+                  <input type="radio" name="master" value="any" data-label="Любой свободный" />
+                  <span class="chip__box">Любой свободный <span class="chip__sub">подберём</span></span>
+                </label>
+              </div>
+              <p class="bk-error" data-error="master" role="alert" hidden></p>
+            </fieldset>
+
+            <fieldset class="bk-group" data-group="date">
+              <legend class="bk-legend"><span class="bk-num">03</span> Дата</legend>
+              <div class="chips" id="bookingDays"></div>
+              <p class="bk-error" data-error="date" role="alert" hidden></p>
+            </fieldset>
+
+            <fieldset class="bk-group" data-group="time">
+              <legend class="bk-legend"><span class="bk-num">04</span> Время</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="time" value="10:00" data-label="10:00" /><span class="chip__box">10:00</span></label>
+                <label class="chip"><input type="radio" name="time" value="11:30" data-label="11:30" /><span class="chip__box">11:30</span></label>
+                <label class="chip"><input type="radio" name="time" value="13:00" data-label="13:00" /><span class="chip__box">13:00</span></label>
+                <label class="chip"><input type="radio" name="time" value="14:30" data-label="14:30" /><span class="chip__box">14:30</span></label>
+                <label class="chip"><input type="radio" name="time" value="16:00" data-label="16:00" /><span class="chip__box">16:00</span></label>
+                <label class="chip"><input type="radio" name="time" value="17:30" data-label="17:30" /><span class="chip__box">17:30</span></label>
+                <label class="chip"><input type="radio" name="time" value="19:00" data-label="19:00" /><span class="chip__box">19:00</span></label>
+                <label class="chip"><input type="radio" name="time" value="20:30" data-label="20:30" /><span class="chip__box">20:30</span></label>
+              </div>
+              <p class="bk-error" data-error="time" role="alert" hidden></p>
+            </fieldset>
+
+            <div class="bk-actions bk-actions--end">
+              <button class="pill" type="submit">Дальше — контакты</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="booking__pane" id="paneContact" data-pane="contact" hidden>
+          <p class="eyebrow">Шаг 2 из 2</p>
+          <h2 class="booking__title">Осталось имя<br />и телефон.</h2>
+          <p class="booking__lead">Администратор позвонит, чтобы подтвердить время.</p>
+
+          <div class="bk-summary" aria-label="Ваша запись">
+            <div class="bk-summary__head">
+              <span class="bk-summary__title">ВАША ЗАПИСЬ</span>
+              <button class="bk-summary__edit" type="button" data-booking-back>Изменить</button>
+            </div>
+            <div class="bk-row"><span class="bk-row__k">Услуга</span><span class="bk-row__v" id="sumService">—</span></div>
+            <div class="bk-row"><span class="bk-row__k">Мастер</span><span class="bk-row__v" id="sumMaster">—</span></div>
+            <div class="bk-row"><span class="bk-row__k">Дата</span><span class="bk-row__v" id="sumDate">—</span></div>
+            <div class="bk-row"><span class="bk-row__k">Время</span><span class="bk-row__v" id="sumTime">—</span></div>
+            <div class="bk-row bk-row--total"><span class="bk-row__k">Итого</span><span class="bk-row__v" id="sumPrice">—</span></div>
+          </div>
+
+          <form class="booking__form" id="contactForm" novalidate>
+            <div class="bk-fields">
+              <div class="bk-field" data-field="name">
+                <label class="bk-label" for="bkName">Имя</label>
+                <input class="bk-input" id="bkName" name="name" type="text" autocomplete="given-name" maxlength="60" placeholder="Как к вам обращаться" aria-describedby="bkNameError" />
+                <p class="bk-field-error" id="bkNameError" role="alert" hidden></p>
+              </div>
+              <div class="bk-field" data-field="phone">
+                <label class="bk-label" for="bkPhone">Телефон</label>
+                <input class="bk-input" id="bkPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="+7 (___) ___-__-__" aria-describedby="bkPhoneError" />
+                <p class="bk-field-error" id="bkPhoneError" role="alert" hidden></p>
+              </div>
+              <div class="bk-field bk-field--wide">
+                <label class="bk-label" for="bkNote">Комментарий <span>необязательно</span></label>
+                <textarea class="bk-input" id="bkNote" name="note" rows="3" maxlength="300" placeholder="Пожелания к стрижке или удобное время для звонка"></textarea>
+              </div>
+            </div>
+            <p class="bk-note">Это макет: данные останутся на странице и никуда не отправятся.</p>
+            <div class="bk-actions">
+              <button class="bk-link" type="button" data-booking-back>&larr; Назад к услугам</button>
+              <button class="pill" type="submit">Записаться</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="booking__pane booking__pane--done" id="paneDone" data-pane="done" hidden>
+          <div class="bk-done-seal" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5" /></svg>
+          </div>
+          <p class="eyebrow">Запись <span>&middot;</span> демо</p>
+          <h2 class="booking__title">Вы записаны.</h2>
+          <p class="booking__lead">Слот сохранился в этом макете. В рабочем проекте заявка ушла бы администратору.</p>
+
+          <div class="bk-summary" aria-label="Итоги записи">
+            <div class="bk-row"><span class="bk-row__k">Услуга</span><span class="bk-row__v" id="doneService">—</span></div>
+            <div class="bk-row"><span class="bk-row__k">Мастер</span><span class="bk-row__v" id="doneMaster">—</span></div>
+            <div class="bk-row"><span class="bk-row__k">Дата</span><span class="bk-row__v" id="doneDate">—</span></div>
+            <div class="bk-row"><span class="bk-row__k">Время</span><span class="bk-row__v" id="doneTime">—</span></div>
+            <div class="bk-row"><span class="bk-row__k">Гость</span><span class="bk-row__v" id="doneGuest">—</span></div>
+            <div class="bk-row"><span class="bk-row__k">Телефон</span><span class="bk-row__v" id="donePhone">—</span></div>
+            <div class="bk-row bk-row--total"><span class="bk-row__k">Итого</span><span class="bk-row__v" id="donePrice">—</span></div>
+          </div>
+
+          <div class="bk-actions bk-actions--done">
+            <button class="pill" type="button" data-booking-close>Вернуться на страницу</button>
+            <button class="bk-link" type="button" data-booking-reset>Записаться ещё</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </dialog>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Placeholder clip: 1280x720, 10s, H.264 MP4 drawn and recorded for this sketch.
+     For production replace it with a 1920x1080 all-intra MP4: when every frame is
+     a keyframe, a scroll scrub lands on an exact frame instantly instead of decoding
+     forward from the nearest keyframe. That is what makes the scrub feel smooth.
+     Source for the clip itself: local placeholder, no external requests needed. */
+  var VIDEO_URL = "video/barbershop.mp4";
+  var VIDEO_TYPE = "video/mp4";
+
+  var clip    = document.getElementById("clip");
+  var boot    = document.getElementById("boot");
+  var bootBar = document.getElementById("bootBar");
+  var bootPct = document.getElementById("bootPct");
+  var meter   = document.getElementById("meter");
+  var panels  = [].slice.call(document.querySelectorAll("[data-panel]"));
+
+  /* Each panel owns a slice of the scroll:
+     [fadeInStart, fadeInEnd, fadeOutStart, fadeOutEnd] as 0..1 page progress.
+     The gap between one panel's fadeOutEnd and the next one's fadeInStart is a
+     deliberate dead zone — video only, nothing on screen — so two panels can
+     never be readable at the same time. */
+  var CUES = [
+    [0.00, 0.00, 0.15, 0.23],
+    [0.35, 0.43, 0.57, 0.65],
+    [0.77, 0.85, 1.10, 1.20]
+  ];
+
+  var DRIFT = 22; // px of counter-scroll travel on each panel
+
+  function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+  function smooth(t){ return t * t * (3 - 2 * t); }
+
+  function ramp(p, a, b){
+    if (b <= a) return p >= b ? 1 : 0;
+    return smooth(clamp((p - a) / (b - a), 0, 1));
+  }
+
+  /* ---------- scroll state ---------- */
+
+  var progress = 0;   // raw 0..1 down the page
+  var seekTo   = 0;   // where the video should be
+  var seekAt   = 0;   // where it actually is, eased toward seekTo
+  var duration = 0;
+  var ready    = false;
+
+  function readScroll(){
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    progress = max > 0 ? clamp(window.pageYOffset / max, 0, 1) : 0;
+    if (duration) seekTo = progress * duration;
+  }
+
+  function paint(){
+    meter.style.transform = "scaleX(" + progress + ")";
+
+    for (var i = 0; i < panels.length; i++){
+      var c = CUES[i];
+      var enter = ramp(progress, c[0], c[1]);
+      var leave = ramp(progress, c[2], c[3]);
+      var el = panels[i];
+
+      var o = enter * (1 - leave);
+      var y = (1 - enter) * DRIFT - leave * DRIFT;
+
+      el.style.opacity = o;
+      el.style.transform = "translate3d(0," + y + "px,0)";
+      el.style.visibility = o < 0.02 ? "hidden" : "visible";
+      el.style.pointerEvents = o > 0.6 ? "auto" : "none";
+    }
+  }
+
+  /* ---------- render loop ----------
+     currentTime is eased toward the scroll target every frame rather than snapped
+     to it. That easing is what turns a jumpy scrub into a slow, smooth scrub. */
+
+  function frame(){
+    if (ready && duration){
+      var gap = seekTo - seekAt;
+
+      if (Math.abs(gap) > 0.0008){
+        seekAt += gap * 0.115;                       // easing factor — do not change
+        if (clip.readyState >= 2 && !clip.seeking){
+          try { clip.currentTime = seekAt; } catch (e) {}
+        }
+      }
+    }
+    paint();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- boot ----------
+     The clip is pulled down as a blob before anything is shown. Seeking inside a
+     fully buffered blob is near instant, while range requests over the network are
+     a slideshow — so we buffer first, then scrub. */
+
+  var started  = false;
+  var attached = false;
+
+  function setProgress(f){
+    bootBar.style.transform = "scaleX(" + f + ")";
+    bootPct.textContent = "ЗАГРУЗКА " + Math.round(f * 100) + "%";
+  }
+
+  function start(){
+    if (started) return;
+    started = true;
+    ready = true;
+    boot.classList.add("done");
+    readScroll();
+    seekAt = seekTo;
+  }
+
+  function attach(src){
+    if (attached) return;
+    attached = true;
+
+    clip.addEventListener("loadedmetadata", function(){
+      duration = clip.duration || 0;
+      clip.pause();
+      readScroll();
+      seekAt = seekTo;
+      try { clip.currentTime = seekAt; } catch (e) {}
+    });
+
+    clip.addEventListener("loadeddata", start);
+    clip.addEventListener("canplaythrough", start);
+    clip.addEventListener("error", start);
+
+    clip.src = src;
+    clip.load();
+
+    setTimeout(start, 12000);   // never strand the page behind a stalled decode
+  }
+
+  function preload(){
+    var ctrl = "AbortController" in window ? new AbortController() : null;
+
+    // if the blob is taking too long, stop waiting for it and stream instead
+    var bail = setTimeout(function(){
+      if (attached) return;
+      if (ctrl) ctrl.abort();
+      setProgress(1);
+      attach(VIDEO_URL);
+    }, 15000);
+
+    fetch(VIDEO_URL, ctrl ? { signal:ctrl.signal } : undefined).then(function(res){
+      if (!res.ok || !res.body) throw new Error("no stream");
+
+      var total  = +res.headers.get("content-length") || 0;
+      var got    = 0;
+      var chunks = [];
+      var reader = res.body.getReader();
+
+      return (function pump(){
+        return reader.read().then(function(r){
+          if (r.done) return new Blob(chunks, { type:VIDEO_TYPE });
+          chunks.push(r.value);
+          got += r.value.length;
+          setProgress(total ? got / total : Math.min(got / 11e6, 0.95));
+          return pump();
+        });
+      })();
+    }).then(function(blob){
+      clearTimeout(bail);
+      setProgress(1);
+      attach(URL.createObjectURL(blob));
+    }).catch(function(){
+      clearTimeout(bail);
+      setProgress(1);
+      attach(VIDEO_URL);   // CORS, abort or offline — stream straight from the URL
+    });
+  }
+
+  /* iOS won't paint a frame from a video that has never been played, so nudge it
+     once on the first interaction and pause again immediately. */
+  function unlock(){
+    var p = clip.play();
+    if (p && p.then) p.then(function(){ clip.pause(); }).catch(function(){});
+    else clip.pause();
+  }
+  ["touchstart","pointerdown","wheel","keydown"].forEach(function(ev){
+    window.addEventListener(ev, unlock, { once:true, passive:true });
+  });
+
+  /* ---------- in-page links + click sound ----------
+     Anchors scroll the page to the panel that owns them; the scrub does the rest. */
+
+  var PANEL_AT = { board:0.06, visit:0.50, order:0.94 };
+  var clickAudio = new Audio("audio/button-click.mp3");
+  clickAudio.preload = "auto";
+
+  function playClick(){
+    try {
+      clickAudio.currentTime = 0;
+      var p = clickAudio.play();
+      if (p && p.catch) p.catch(function(){});
+    } catch (e) {}
+  }
+
+  [].slice.call(document.querySelectorAll('a[href^="#"]')).forEach(function(link){
+    link.addEventListener("click", function(event){
+      var id = link.getAttribute("href").slice(1);
+      if (!(id in PANEL_AT)) return;
+      event.preventDefault();
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      if (window.scrollTo) {
+        try { window.scrollTo({ top: PANEL_AT[id] * max, behavior:"smooth" }); }
+        catch (e) { window.scrollTo(0, PANEL_AT[id] * max); }
+      }
+      if (history.replaceState) history.replaceState(null, "", "#" + id);
+    });
+  });
+
+  [].slice.call(document.querySelectorAll(".pill, .mark")).forEach(function(el){
+    el.addEventListener("click", playClick);
+  });
+
+  /* ---------- booking dialog ----------
+     A native <dialog> opened full-screen as a paper page over the scrub.
+     showModal() gives us the focus trap, inert background and Escape handling;
+     we add the enter/exit animation and keep the scroll position underneath. */
+
+  var booking         = document.getElementById("bookingDialog");
+  var bookingScroll   = document.getElementById("bookingScroll");
+  var bookingForm     = document.getElementById("bookingForm");
+  var contactForm     = document.getElementById("contactForm");
+  var bookingStep     = document.getElementById("bookingStep");
+  var bookingProgress = document.getElementById("bookingProgress");
+  var daysWrap        = document.getElementById("bookingDays");
+  var paneService     = document.getElementById("paneService");
+  var paneContact     = document.getElementById("paneContact");
+  var paneDone        = document.getElementById("paneDone");
+  var reduceMotion    = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : { matches:false };
+
+  var PANES = { service:paneService, contact:paneContact, done:paneDone };
+  var SWITCH_WAIT = 220;   // must match the .booking__pane transition in CSS
+  var CLOSE_WAIT  = 480;   // must outlast the .booking closing transition
+
+  var bookingOpen    = false;
+  var bookingClosing = false;
+  var dialogFinished = false;
+  var currentStep    = "service";
+  var lastFocus      = null;
+  var switchTimer    = null;
+  var resetTimer     = null;
+
+  function isReduced(){ return !!(reduceMotion && reduceMotion.matches); }
+
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+
+  function setText(id, text){
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function formatMoney(value){
+    return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + "\u00a0\u20bd";
+  }
+
+  function buildDays(){
+    if (!daysWrap) return;
+    var weekdays = ["вс","пн","вт","ср","чт","пт","сб"];
+    var months   = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+    var now = new Date();
+    now.setHours(0, 0, 0, 0);
+    var html = "";
+    var count = 0;
+
+    for (var offset = 0; count < 8 && offset < 20; offset++){
+      var date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+      if (date.getDay() === 1) continue;          // Monday is closed
+      var iso    = date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate());
+      var wd     = weekdays[date.getDay()];
+      var dm     = date.getDate() + " " + months[date.getMonth()];
+      var label  = wd + ", " + dm;
+      var cap    = offset === 0 ? "сегодня" : wd;
+      var id     = "bkDay" + count;
+
+      html += '<label class="chip chip--day" for="' + id + '">'
+            +   '<input id="' + id + '" type="radio" name="date" value="' + iso + '" data-label="' + label + '" />'
+            +   '<span class="chip__box"><span class="chip__w">' + cap + '</span><span class="chip__d">' + dm + '</span></span>'
+            + '</label>';
+      count++;
+    }
+    daysWrap.innerHTML = html;
+  }
+
+  function checkedInput(name){
+    return bookingForm.querySelector('input[name="' + name + '"]:checked');
+  }
+
+  function getSelection(){
+    var service = checkedInput("service");
+    var master  = checkedInput("master");
+    var date    = checkedInput("date");
+    var time    = checkedInput("time");
+    return {
+      service: service ? { label:service.dataset.label, price:+service.dataset.price, duration:+service.dataset.duration } : null,
+      master:  master  ? { label:master.dataset.label } : null,
+      date:    date    ? { value:date.value, label:date.dataset.label } : null,
+      time:    time    ? { value:time.value, label:time.dataset.label } : null
+    };
+  }
+
+  function fillSummary(){
+    var sel = getSelection();
+    var serviceText = sel.service ? sel.service.label + " \u00b7 " + sel.service.duration + " мин" : "\u2014";
+    var priceText   = sel.service ? formatMoney(sel.service.price) : "\u2014";
+    var masterText  = sel.master ? sel.master.label : "\u2014";
+    var dateText    = sel.date ? sel.date.label : "\u2014";
+    var timeText    = sel.time ? sel.time.label : "\u2014";
+
+    ["sumService", "doneService"].forEach(function(id){ setText(id, serviceText); });
+    ["sumMaster", "doneMaster"].forEach(function(id){ setText(id, masterText); });
+    ["sumDate", "doneDate"].forEach(function(id){ setText(id, dateText); });
+    ["sumTime", "doneTime"].forEach(function(id){ setText(id, timeText); });
+    ["sumPrice", "donePrice"].forEach(function(id){ setText(id, priceText); });
+  }
+
+  function clearGroupErrors(form){
+    if (!form) return;
+    [].slice.call(form.querySelectorAll(".bk-error")).forEach(function(el){
+      el.hidden = true;
+      el.textContent = "";
+    });
+  }
+
+  function setGroupError(form, name, message){
+    var el = form.querySelector('[data-error="' + name + '"]');
+    if (!el) return;
+    el.textContent = message;
+    el.hidden = false;
+  }
+
+  function setFieldError(name, message){
+    var field = contactForm.querySelector('.bk-field[data-field="' + name + '"]');
+    if (!field) return;
+    var input = field.querySelector(".bk-input");
+    var err   = field.querySelector(".bk-field-error");
+    field.classList.add("has-error");
+    if (input) input.setAttribute("aria-invalid", "true");
+    if (err){ err.textContent = message; err.hidden = false; }
+  }
+
+  function clearFieldError(name){
+    var field = contactForm.querySelector('.bk-field[data-field="' + name + '"]');
+    if (!field) return;
+    var input = field.querySelector(".bk-input");
+    var err   = field.querySelector(".bk-field-error");
+    field.classList.remove("has-error");
+    if (input) input.removeAttribute("aria-invalid");
+    if (err){ err.hidden = true; err.textContent = ""; }
+  }
+
+  function formatPhone(raw){
+    var digits = String(raw || "").replace(/\D/g, "");
+    if (!digits) return "";
+    if (digits.charAt(0) === "8") digits = "7" + digits.slice(1);
+    if (digits.charAt(0) !== "7") digits = "7" + digits;
+    digits = digits.slice(0, 11);
+
+    var rest = digits.slice(1);
+    var out = "+7";
+    if (rest.length) out += " (" + rest.slice(0, 3);
+    if (rest.length >= 3) out += ")";
+    if (rest.length > 3) out += " " + rest.slice(3, 6);
+    if (rest.length > 6) out += "-" + rest.slice(6, 8);
+    if (rest.length > 8) out += "-" + rest.slice(8, 10);
+    return out;
+  }
+
+  function validateStepOne(){
+    clearGroupErrors(bookingForm);
+    var sel = getSelection();
+    var firstMissing = null;
+    var message = "";
+
+    if (!sel.service){ firstMissing = "service"; message = "Выберите услугу."; }
+    else if (!sel.master){ firstMissing = "master"; message = "Выберите мастера или «Любой свободный»."; }
+    else if (!sel.date){ firstMissing = "date"; message = "Выберите дату."; }
+    else if (!sel.time){ firstMissing = "time"; message = "Выберите время."; }
+
+    if (!firstMissing) return true;
+
+    setGroupError(bookingForm, firstMissing, message);
+    var first = bookingForm.querySelector('input[name="' + firstMissing + '"]');
+    if (first) first.focus();
+    return false;
+  }
+
+  function validateContact(){
+    clearFieldError("name");
+    clearFieldError("phone");
+    var ok = true;
+    var name  = document.getElementById("bkName").value.trim();
+    var phone = document.getElementById("bkPhone").value.replace(/\D/g, "");
+
+    if (name.length < 2){
+      setFieldError("name", "Укажите имя — хотя бы две буквы.");
+      ok = false;
+    }
+    if (phone.length !== 11){
+      setFieldError("phone", "Введите телефон полностью: +7 (___) ___-__-__.");
+      ok = false;
+    }
+    if (!ok){
+      var firstBad = contactForm.querySelector(".bk-field.has-error .bk-input");
+      if (firstBad) firstBad.focus();
+    }
+    return ok;
+  }
+
+  function updateChrome(step){
+    if (bookingStep){
+      bookingStep.textContent = step === "service" ? "Шаг 1 из 2"
+        : (step === "contact" ? "Шаг 2 из 2" : "Готово");
+    }
+    if (bookingProgress){
+      bookingProgress.style.transform = "scaleX(" + (step === "service" ? 0.5 : 1) + ")";
+    }
+  }
+
+  function setStep(next, opts){
+    opts = opts || {};
+    if (!PANES[next] || next === currentStep) return;
+    var from = PANES[currentStep];
+    var to   = PANES[next];
+    currentStep = next;
+    updateChrome(next);
+
+    var finish = function(){
+      if (from){
+        from.hidden = true;
+        from.classList.remove("is-leaving");
+      }
+      to.hidden = false;
+      to.classList.remove("is-leaving");
+
+      if (!isReduced()){
+        to.classList.add("is-entering");
+        void to.offsetWidth;
+        requestAnimationFrame(function(){
+          requestAnimationFrame(function(){ to.classList.remove("is-entering"); });
+        });
+      }
+
+      if (bookingScroll && !opts.keepScroll){
+        try { bookingScroll.scrollTo({ top:0, behavior:isReduced() ? "auto" : "smooth" }); }
+        catch (e) { bookingScroll.scrollTop = 0; }
+      }
+
+      var heading = to.querySelector(".booking__title");
+      if (heading){
+        heading.setAttribute("tabindex", "-1");
+        try { heading.focus({ preventScroll:true }); } catch (e) { heading.focus(); }
+      }
+    };
+
+    if (switchTimer){ clearTimeout(switchTimer); switchTimer = null; }
+
+    if (!from || isReduced() || from.hidden){
+      finish();
+      return;
+    }
+
+    from.classList.add("is-leaving");
+    switchTimer = setTimeout(function(){
+      switchTimer = null;
+      finish();
+    }, SWITCH_WAIT);
+  }
+
+  function resetBookingData(){
+    if (bookingForm) bookingForm.reset();
+    if (contactForm) contactForm.reset();
+    clearGroupErrors(bookingForm);
+    clearFieldError("name");
+    clearFieldError("phone");
+    setText("doneGuest", "\u2014");
+    setText("donePhone", "\u2014");
+    fillSummary();
+  }
+
+  function startOver(){
+    if (resetTimer){ clearTimeout(resetTimer); resetTimer = null; }
+    dialogFinished = false;
+
+    if (currentStep === "done"){
+      setStep("service");
+      resetTimer = setTimeout(function(){
+        resetTimer = null;
+        resetBookingData();
+      }, isReduced() ? 0 : SWITCH_WAIT);
+    } else {
+      resetBookingData();
+      setStep("service");
+    }
+  }
+
+  function resetToServiceNow(){
+    paneService.hidden = false;
+    paneContact.hidden = true;
+    paneDone.hidden = true;
+    [paneService, paneContact, paneDone].forEach(function(p){
+      p.classList.remove("is-leaving", "is-entering");
+    });
+    currentStep = "service";
+    updateChrome("service");
+    resetBookingData();
+  }
+
+  function openBooking(opts){
+    if (!booking || bookingOpen || bookingClosing) return;
+    opts = opts || {};
+    bookingOpen = true;
+    lastFocus = document.activeElement;
+    document.documentElement.classList.add("booking-open");
+
+    booking.classList.remove("is-closing");
+    if (bookingScroll) bookingScroll.scrollTop = 0;
+
+    if (typeof booking.showModal === "function"){
+      try { booking.showModal(); }
+      catch (e) { booking.setAttribute("open", ""); }
+    } else {
+      booking.setAttribute("open", "");
+    }
+
+    void booking.offsetWidth;
+    booking.classList.add("is-open");
+
+    if (!opts.skipHistory && typeof history.pushState === "function" && location.hash !== "#zapis"){
+      try { history.pushState({ zapis:true }, "", "#zapis"); } catch (e) {}
+    }
+
+    var closeBtn = booking.querySelector("[data-booking-close]");
+    if (closeBtn){
+      try { closeBtn.focus({ preventScroll:true }); } catch (e) { closeBtn.focus(); }
+    }
+  }
+
+  function closeBooking(opts){
+    if (!booking || !bookingOpen || bookingClosing) return;
+    opts = opts || {};
+    bookingClosing = true;
+    booking.classList.remove("is-open");
+    booking.classList.add("is-closing");
+
+    var finish = function(){
+      if (!bookingClosing) return;
+      bookingClosing = false;
+      bookingOpen = false;
+
+      try { booking.close(); } catch (e) { booking.removeAttribute("open"); }
+      booking.classList.remove("is-closing");
+      document.documentElement.classList.remove("booking-open");
+
+      if (dialogFinished){
+        dialogFinished = false;
+        resetToServiceNow();
+      }
+
+      var target = lastFocus;
+      lastFocus = null;
+      if (target && document.contains(target) && typeof target.focus === "function"){
+        try { target.focus({ preventScroll:true }); } catch (e) { target.focus(); }
+      }
+    };
+
+    if (!isReduced()){
+      // let the exit transition play before the top-layer dialog disappears
+      setTimeout(finish, CLOSE_WAIT);
+    } else {
+      finish();
+    }
+
+    if (!opts.skipHistory && location.hash === "#zapis"){
+      if (history.state && history.state.zapis && history.back){
+        try { history.back(); } catch (e) {}
+      } else if (typeof history.replaceState === "function"){
+        try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      } else if (history.back){
+        history.back();
+      }
+    }
+  }
+
+  if (booking && bookingForm && contactForm){
+    buildDays();
+    fillSummary();
+    updateChrome("service");
+
+    [].slice.call(document.querySelectorAll("[data-booking-open]")).forEach(function(btn){
+      btn.addEventListener("click", function(){ openBooking(); });
+    });
+
+    [].slice.call(booking.querySelectorAll("[data-booking-close]")).forEach(function(btn){
+      btn.addEventListener("click", function(){ closeBooking(); });
+    });
+
+    [].slice.call(booking.querySelectorAll("[data-booking-back]")).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        clearGroupErrors(bookingForm);
+        fillSummary();
+        setStep("service");
+      });
+    });
+
+    [].slice.call(booking.querySelectorAll("[data-booking-reset]")).forEach(function(btn){
+      btn.addEventListener("click", startOver);
+    });
+
+    [].slice.call(booking.querySelectorAll(".booking__close, .bk-link, .bk-summary__edit")).forEach(function(el){
+      el.addEventListener("click", playClick);
+    });
+
+    booking.addEventListener("cancel", function(event){
+      event.preventDefault();
+      closeBooking();
+    });
+
+    bookingForm.addEventListener("submit", function(event){
+      event.preventDefault();
+      if (!validateStepOne()) return;
+      fillSummary();
+      setStep("contact");
+    });
+
+    bookingForm.addEventListener("change", function(event){
+      var target = event.target;
+      if (!target || !target.name) return;
+      var err = bookingForm.querySelector('[data-error="' + target.name + '"]');
+      if (err){ err.hidden = true; err.textContent = ""; }
+      fillSummary();
+    });
+
+    contactForm.addEventListener("submit", function(event){
+      event.preventDefault();
+      if (!validateContact()) return;
+      var name  = document.getElementById("bkName").value.trim();
+      var phone = document.getElementById("bkPhone").value;
+      fillSummary();
+      setText("doneGuest", name);
+      setText("donePhone", phone);
+      dialogFinished = true;
+      setStep("done");
+    });
+
+    contactForm.addEventListener("input", function(event){
+      var target = event.target;
+      if (!target) return;
+      if (target.id === "bkPhone"){
+        var formatted = formatPhone(target.value);
+        if (target.value !== formatted) target.value = formatted;
+        clearFieldError("phone");
+      } else if (target.id === "bkName"){
+        clearFieldError("name");
+      }
+    });
+
+    window.addEventListener("popstate", function(){
+      if (location.hash === "#zapis"){
+        if (!bookingOpen) openBooking({ skipHistory:true });
+      } else if (bookingOpen && !bookingClosing){
+        closeBooking({ skipHistory:true });
+      }
+    });
+
+    if (location.hash === "#zapis"){
+      openBooking({ skipHistory:true });
+    }
+  }
+
+  window.addEventListener("scroll", readScroll, { passive:true });
+  window.addEventListener("resize", readScroll);
+
+  readScroll();
+  paint();
+  preload();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

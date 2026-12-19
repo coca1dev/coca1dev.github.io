@@ -1,0 +1,216 @@
+/* ============================================================
+   Страница ошибки 404
+   ============================================================ */
+
+.error-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(48px, 6vw, 96px) var(--page-x) clamp(56px, 7vw, 104px);
+}
+
+.error-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: end;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.error-code {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(112px, 13.6vw, 196px);
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.09em;
+  white-space: nowrap;
+  color: var(--blue);
+  text-shadow: clamp(5px, 0.7vw, 10px) clamp(5px, 0.7vw, 10px) 0 var(--soft);
+  user-select: none;
+}
+
+.error-copy {
+  min-width: 0;
+  padding-bottom: clamp(4px, 1vw, 14px);
+}
+
+.error-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.error-kicker::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  flex: 0 0 auto;
+  background: currentColor;
+}
+
+.error-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4.2vw, 58px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.error-lead {
+  max-width: 44ch;
+  margin: 22px 0 0;
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.error-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 1px solid var(--blue);
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.error-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.error-btn--primary {
+  background: var(--blue);
+  color: var(--white);
+}
+
+.error-btn--primary:hover {
+  background: var(--blue-deep);
+  border-color: var(--blue-deep);
+}
+
+.error-btn--ghost {
+  border-color: var(--line-strong);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.error-btn--ghost:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.error-btn:active {
+  transform: scale(0.98);
+}
+
+.error-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+  max-width: 1180px;
+  width: 100%;
+  margin: clamp(40px, 5vw, 68px) auto 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.error-links__label {
+  margin: 0 auto 0 0;
+  color: var(--muted);
+}
+
+.error-links a {
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.error-links a:hover {
+  color: var(--blue);
+}
+
+@media (max-width: 760px) {
+  .error-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .error-code {
+    font-size: clamp(104px, 36vw, 168px);
+    line-height: 0.82;
+  }
+
+  .error-copy {
+    padding-bottom: 0;
+  }
+
+  .error-actions {
+    margin-top: 24px;
+  }
+
+  .error-btn {
+    flex: 1 1 auto;
+  }
+
+  .error-links__label {
+    flex-basis: 100%;
+    margin-bottom: 4px;
+  }
+}
+
+@media (max-width: 420px) {
+  .error-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error-btn,
+  .error-links a {
+    transition: none;
+  }
+}

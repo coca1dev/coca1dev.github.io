@@ -1,0 +1,11 @@
+# Сайт-портфолио «Сайты под ключ»
+User-agent: *
+Allow: /
+Disallow: /.agents/
+Disallow: /shots/
+Disallow: /BRIEF.md
+Disallow: /README.txt
+Disallow: /skills-lock.json
+Disallow: /_headers
+
+Sitemap: https://coca1dev.github.io/sitemap.xml

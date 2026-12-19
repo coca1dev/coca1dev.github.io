@@ -1,0 +1,12 @@
+# Заголовки безопасности для хостов, которые читают файл _headers
+# (Netlify, Cloudflare Pages и совместимые). GitHub Pages файл игнорирует:
+# там работают meta-CSP, Referrer-Policy и остальные meta-теги из HTML.
+# Дополнительная политика только с frame-ancestors дополняет meta-CSP страниц.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000

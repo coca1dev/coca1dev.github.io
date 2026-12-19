@@ -1,0 +1,188 @@
+/* ============================================================
+   Split Reveal — адаптация компонента Animata под палитру сайта.
+   Две створки закрываются из центра, затем расходятся.
+   ============================================================ */
+
+.split-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.split-reveal.is-active,
+.split-reveal-pending .split-reveal {
+  display: block;
+}
+
+.split-reveal-pending .page {
+  visibility: hidden;
+}
+
+.split-reveal__shutter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: var(--navy);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.split-reveal__shutter--top {
+  top: 0;
+}
+
+.split-reveal__shutter--bottom {
+  bottom: 0;
+}
+
+.split-reveal__shutter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--noise);
+  background-size: 240px 240px;
+  opacity: 0.16;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.split-reveal__seam {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 1px;
+  background: var(--bright);
+  opacity: 0.5;
+  transform: translateY(-0.5px);
+  transition: opacity 0.12s ease-out;
+}
+
+.split-reveal__progress {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: min(18rem, 70vw);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.12s ease-out;
+}
+
+.split-reveal__label {
+  margin: 0 0 14px;
+  font-family: "Unbounded", "Onest", sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.split-reveal__track {
+  height: 1px;
+  overflow: hidden;
+  background: rgba(165, 216, 255, 0.16);
+}
+
+.split-reveal__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--soft);
+  transition: width 0.12s linear;
+}
+
+.split-reveal__count {
+  margin: 12px 0 0;
+  font-family: "Onest", sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  color: rgba(165, 216, 255, 0.45);
+}
+
+.split-reveal__slash {
+  color: rgba(165, 216, 255, 0.2);
+}
+
+.split-reveal[data-phase="fade-ui"] .split-reveal__progress,
+.split-reveal[data-phase="reveal"] .split-reveal__progress,
+.split-reveal[data-phase="fade-ui"] .split-reveal__seam,
+.split-reveal[data-phase="reveal"] .split-reveal__seam {
+  opacity: 0;
+}
+
+@keyframes split-reveal-top {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+@keyframes split-reveal-bottom {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+.split-reveal[data-phase="reveal"] .split-reveal__shutter--top {
+  animation: split-reveal-top 0.62s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+.split-reveal[data-phase="reveal"] .split-reveal__shutter--bottom {
+  animation: split-reveal-bottom 0.62s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+/* Лёгкое затемнение для возврата на главную — без створок */
+
+.fade-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: var(--navy);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease-out;
+}
+
+.fade-veil.is-active {
+  opacity: 0.5;
+  pointer-events: auto;
+}
+
+.fade-veil-pending .fade-veil {
+  opacity: 0.5;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-veil,
+  .split-reveal__progress,
+  .split-reveal__seam,
+  .split-reveal__fill {
+    transition: none;
+  }
+
+  .split-reveal[data-phase="reveal"] .split-reveal__shutter {
+    animation: none;
+    opacity: 0;
+  }
+}
