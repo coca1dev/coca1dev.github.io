@@ -22,6 +22,12 @@
   const SIM_STEP = 1 / 60;
   const BASE = "165, 216, 255"; // --soft
   const HOVER = "30, 63, 216"; // --blue
+  const BASE_FILL = `rgba(${BASE}, 0.5)`;
+  const HOVER_FILL = `rgba(${HOVER}, 0.9)`;
+  const compact =
+    window.innerWidth <= 820 ||
+    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  const drawInterval = compact ? 40 : 32;
 
   const state = {
     width: 0,
@@ -40,6 +46,7 @@
     chargeActive: false,
     backlog: 0,
     pointer: { x: -9999, y: -9999 },
+    rect: { left: 0, top: 0, width: 0, height: 0 },
     ready: false
   };
 
@@ -51,17 +58,38 @@
   const resize = () => {
     state.width = Math.max(1, root.clientWidth);
     state.height = Math.max(1, root.clientHeight);
-    state.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    state.dpr = Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 1.75);
     state.cols = Math.ceil(state.width / CELL);
     state.rows = Math.ceil(state.height / CELL);
 
     canvas.width = Math.round(state.width * state.dpr);
     canvas.height = Math.round(state.height * state.dpr);
+    const rootRect = root.getBoundingClientRect();
+    state.rect.left = rootRect.left;
+    state.rect.top = rootRect.top;
+    state.rect.width = rootRect.width;
+    state.rect.height = rootRect.height;
 
     const count = state.cols * state.rows;
     state.heights = new Float32Array(count);
     state.previous = new Float32Array(count);
     state.charges = new Float32Array(count);
+    state.hashGrid = new Float32Array(count);
+    state.radialGrid = new Float32Array(count);
+    state.rowSin = new Float32Array(state.rows);
+    const halfW = state.width / 2;
+    const halfH = state.height / 2;
+    for (let row = 0; row < state.rows; row += 1) {
+      const y = (row + 0.5) * CELL;
+      state.rowSin[row] = Math.sin(row * 0.13) * 1.6;
+      for (let col = 0; col < state.cols; col += 1) {
+        const index = row * state.cols + col;
+        const x = (col + 0.5) * CELL;
+        state.hashGrid[index] = hash(col, row);
+        state.radialGrid[index] =
+          Math.sqrt((x - halfW) * (x - halfW) + (y - halfH) * (y - halfH)) / halfW;
+      }
+    }
     state.chargeActive = false;
     draw();
   };
@@ -158,33 +186,31 @@
   };
 
   const draw = () => {
-    const { width, height, cols, rows, time, intro, charges } = state;
+    const { width, height, cols, rows, time, intro, charges, hashGrid, radialGrid, rowSin } = state;
 
     ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
     for (let row = 0; row < rows; row += 1) {
+      const rowWave = rowSin[row];
+      const cosPhase = row * 0.19 - time * 0.7;
+      const rowTerm = Math.cos(cosPhase) * 0.2;
       for (let col = 0; col < cols; col += 1) {
         const index = row * cols + col;
-        const x = (col + 0.5) * CELL;
-        const y = (row + 0.5) * CELL;
-
-        const wave =
-          Math.sin(col * 0.16 + time + Math.sin(row * 0.13) * 1.6) * 0.28 +
-          Math.cos(row * 0.19 - time * 0.7) * 0.2;
-        const tone = Math.max(0, Math.min(1, 0.5 + wave));
-        const band = Math.min(2, Math.floor(tone * 3));
+        const wave = Math.sin(col * 0.16 + time + rowWave) * 0.28 + rowTerm;
+        const tone = wave < -0.5 ? 0 : wave > 0.5 ? 1 : 0.5 + wave;
+        const band = tone >= 2 / 3 ? 2 : tone >= 1 / 3 ? 1 : 0;
         const shape = 2 - band;
-        const radius = CELL * 0.24 * (0.45 + (band / 2) * 0.55);
+        const radius = band === 2 ? CELL * 0.24 : band === 1 ? CELL * 0.24 * 0.725 : CELL * 0.24 * 0.45;
 
-        const radial = Math.hypot(x - width / 2, y - height / 2) / (width / 2);
-        const reveal = Math.max(0, Math.min(1, (intro - radial * 0.7 - hash(col, row) * 0.12) / 0.25));
+        const reveal = (intro - radialGrid[index] * 0.7 - hashGrid[index] * 0.12) / 0.25;
         if (reveal <= 0) continue;
+        const clampedReveal = reveal > 1 ? 1 : reveal;
 
         const charge = charges[index] || 0;
-        ctx.fillStyle = charge > 0.14 ? `rgba(${HOVER}, 0.9)` : `rgba(${BASE}, 0.5)`;
-        ctx.globalAlpha = intro * reveal * (0.5 + charge * 0.5);
-        drawShape(shape, x, y, radius);
+        ctx.fillStyle = charge > 0.14 ? HOVER_FILL : BASE_FILL;
+        ctx.globalAlpha = intro * clampedReveal * (0.5 + charge * 0.5);
+        drawShape(shape, (col + 0.5) * CELL, (row + 0.5) * CELL, radius);
       }
     }
 
@@ -206,7 +232,7 @@
     if (state.intro < 1) state.intro = Math.min(1, state.intro + delta / 1.6);
     updateCharges(delta);
 
-    if (now - state.lastDraw > 32) {
+    if (now - state.lastDraw > drawInterval) {
       state.lastDraw = now;
       draw();
     }
@@ -223,7 +249,7 @@
   window.addEventListener(
     "pointermove",
     (event) => {
-      const rect = root.getBoundingClientRect();
+      const rect = state.rect;
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
@@ -231,7 +257,8 @@
       const travelled = Math.hypot(x - previous.x, y - previous.y);
       const strength = Math.min(0.7, 0.18 + travelled * 0.004);
       splash(x, y, strength);
-      state.pointer = { x, y };
+      state.pointer.x = x;
+      state.pointer.y = y;
       wake();
     },
     { passive: true }
@@ -240,7 +267,7 @@
   window.addEventListener(
     "pointerdown",
     (event) => {
-      const rect = root.getBoundingClientRect();
+      const rect = state.rect;
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;

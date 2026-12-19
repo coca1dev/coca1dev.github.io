@@ -214,6 +214,11 @@
     const autoplaySpeed = getNumber(settings.autoplaySpeed, DEFAULTS.autoplaySpeed, 0, 4);
     const idleDelay = getNumber(settings.idleDelay, DEFAULTS.idleDelay, 0, 10);
     const maxDpr = getNumber(settings.maxDpr, DEFAULTS.maxDpr, 1, 3);
+    const compact =
+      window.innerWidth <= 820 ||
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    const dprCap = compact ? Math.min(maxDpr, 1.5) : maxDpr;
+    const drawInterval = compact ? 32 : 0;
 
     const characters =
       String(settings.characters || DEFAULTS.characters).replace(/\s+/g, "") ||
@@ -268,13 +273,84 @@
     let running = false;
     let raf = 0;
     let lastTime = 0;
+    let lastDraw = 0;
     let startTime = performance.now();
+    let tileAtlas = null;
+    let tileSize = 0;
+    let glyphAtlas = null;
+    let glyphTileSize = 0;
+
+    const buildAtlases = () => {
+      const radius = Math.min(cellRadius, cellSize / 2);
+      const tw = Math.max(1, Math.ceil(cellSize * dpr));
+      const tiles = document.createElement("canvas");
+      tiles.width = tw;
+      tiles.height = tw * lut.length;
+      const tg = tiles.getContext("2d");
+      if (tg) {
+        const r = radius * dpr;
+        const size = tw;
+        for (let index = 0; index < lut.length; index += 1) {
+          const color = lut[index];
+          const y = index * tw;
+          tg.globalAlpha = color.alpha;
+          tg.fillStyle = color.css;
+          roundRectPath(tg, 0, y, size, size, r);
+          tg.fill();
+
+          if (sheen > 0.01) {
+            tg.globalAlpha = sheen * 0.28;
+            tg.fillStyle = "#FFFFFF";
+            roundRectPath(
+              tg,
+              dpr,
+              y + dpr,
+              Math.max(1, (cellSize - 2)) * dpr,
+              Math.max(1, cellSize * 0.18) * dpr,
+              Math.min(radius, 1.5) * dpr
+            );
+            tg.fill();
+          }
+        }
+        tg.globalAlpha = 1;
+        tileAtlas = tiles;
+        tileSize = tw;
+      } else {
+        tileAtlas = null;
+        tileSize = 0;
+      }
+
+      const fontSize = Math.max(5, cellSize * glyphScale);
+      const gw = Math.max(1, Math.ceil(step * dpr));
+      if (fontSize > 1 && glyphAlpha > 0.01) {
+        const glyphs = document.createElement("canvas");
+        glyphs.width = gw * characters.length;
+        glyphs.height = gw;
+        const gg = glyphs.getContext("2d");
+        if (gg) {
+          gg.textAlign = "center";
+          gg.textBaseline = "middle";
+          gg.font = `600 ${fontSize * dpr}px ${fontFamily}`;
+          gg.fillStyle = glyphCss;
+          const gy = gw / 2 + cellSize * 0.03 * dpr;
+          for (let index = 0; index < characters.length; index += 1) {
+            gg.fillText(characters[index], index * gw + gw / 2, gy);
+          }
+          glyphAtlas = glyphs;
+          glyphTileSize = gw;
+        } else {
+          glyphAtlas = null;
+        }
+      } else {
+        glyphAtlas = null;
+      }
+    };
 
     const resize = () => {
       const rect = host.getBoundingClientRect();
       const nextWidth = Math.max(1, Math.round(rect.width));
       const nextHeight = Math.max(1, Math.round(rect.height));
-      const nextDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, dprCap);
 
       if (
         nextWidth === width &&
@@ -288,6 +364,7 @@
       width = nextWidth;
       height = nextHeight;
       dpr = nextDpr;
+      hostRect = null;
 
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -299,6 +376,7 @@
       rows = Math.ceil(height / step) + 1;
       alpha = new Float32Array(cols * rows);
       colorT = new Float32Array(cols * rows);
+      buildAtlases();
 
       samples.length = 0;
       drops.length = 0;
@@ -548,59 +626,106 @@
       ctx.textBaseline = "middle";
 
       const fontSize = Math.max(5, cellSize * glyphScale);
-      if (fontSize > 1) {
-        ctx.font = `600 ${fontSize}px ${fontFamily}`;
-      }
-
-      const radius = Math.min(cellRadius, cellSize / 2);
+      const useGlyphs = fontSize > 1 && glyphAtlas && glyphAlpha > 0.01;
+      const lutMax = lut.length - 1;
       const epoch = Math.floor(now / 800);
 
-      for (let row = 0; row < rows; row += 1) {
-        for (let col = 0; col < cols; col += 1) {
-          const cellIndex = row * cols + col;
-          const amount = alpha[cellIndex];
-          if (amount <= 0.02) continue;
-
-          const lutIndex = Math.min(
-            lut.length - 1,
-            Math.round(colorT[cellIndex] * (lut.length - 1))
-          );
-          const color = lut[lutIndex];
-          const x = col * step + cellGap / 2;
+      if (tileAtlas) {
+        for (let row = 0; row < rows; row += 1) {
           const y = row * step + cellGap / 2;
+          for (let col = 0; col < cols; col += 1) {
+            const cellIndex = row * cols + col;
+            const amount = alpha[cellIndex];
+            if (amount <= 0.02) continue;
 
-          ctx.globalAlpha = amount * color.alpha;
-          ctx.fillStyle = color.css;
-          roundRectPath(ctx, x, y, cellSize, cellSize, radius);
-          ctx.fill();
-
-          if (sheen > 0.01) {
-            ctx.globalAlpha = amount * sheen * 0.28;
-            ctx.fillStyle = "#FFFFFF";
-            roundRectPath(
-              ctx,
-              x + 1,
-              y + 1,
-              Math.max(1, cellSize - 2),
-              Math.max(1, cellSize * 0.18),
-              Math.min(radius, 1.5)
+            const lutIndex = Math.min(
+              lutMax,
+              Math.round(colorT[cellIndex] * lutMax)
             );
-            ctx.fill();
-          }
+            const x = col * step + cellGap / 2;
 
-          if (fontSize > 1 && glyphAlpha > 0.01) {
-            const character =
-              characters[
+            ctx.globalAlpha = amount * lut[lutIndex].alpha;
+            ctx.drawImage(
+              tileAtlas,
+              0,
+              lutIndex * tileSize,
+              tileSize,
+              tileSize,
+              x,
+              y,
+              cellSize,
+              cellSize
+            );
+
+            if (useGlyphs) {
+              const glyphIndex = Math.min(
+                characters.length - 1,
                 Math.floor(hash(col, row, epoch) * characters.length)
-              ] || "·";
+              );
 
-            ctx.globalAlpha = amount * glyphAlpha;
-            ctx.fillStyle = glyphCss;
-            ctx.fillText(
-              character,
-              col * step + step / 2,
-              row * step + step / 2 + cellSize * 0.03
+              ctx.globalAlpha = amount * glyphAlpha;
+              ctx.drawImage(
+                glyphAtlas,
+                glyphIndex * glyphTileSize,
+                0,
+                glyphTileSize,
+                glyphTileSize,
+                col * step,
+                row * step,
+                step,
+                step
+              );
+            }
+          }
+        }
+      } else {
+        const radius = Math.min(cellRadius, cellSize / 2);
+        for (let row = 0; row < rows; row += 1) {
+          for (let col = 0; col < cols; col += 1) {
+            const cellIndex = row * cols + col;
+            const amount = alpha[cellIndex];
+            if (amount <= 0.02) continue;
+
+            const lutIndex = Math.min(
+              lutMax,
+              Math.round(colorT[cellIndex] * lutMax)
             );
+            const color = lut[lutIndex];
+            const x = col * step + cellGap / 2;
+            const y = row * step + cellGap / 2;
+
+            ctx.globalAlpha = amount * color.alpha;
+            ctx.fillStyle = color.css;
+            roundRectPath(ctx, x, y, cellSize, cellSize, radius);
+            ctx.fill();
+
+            if (sheen > 0.01) {
+              ctx.globalAlpha = amount * sheen * 0.28;
+              ctx.fillStyle = "#FFFFFF";
+              roundRectPath(
+                ctx,
+                x + 1,
+                y + 1,
+                Math.max(1, cellSize - 2),
+                Math.max(1, cellSize * 0.18),
+                Math.min(radius, 1.5)
+              );
+              ctx.fill();
+            }
+
+            if (useGlyphs) {
+              const character =
+                characters[
+                  Math.floor(hash(col, row, epoch) * characters.length)
+                ] || "·";
+              ctx.globalAlpha = amount * glyphAlpha;
+              ctx.fillStyle = glyphCss;
+              ctx.fillText(
+                character,
+                col * step + step / 2,
+                row * step + step / 2 + cellSize * 0.03
+              );
+            }
           }
         }
       }
@@ -619,15 +744,29 @@
         const x = col * step + cellGap / 2 + (cellSize - size) / 2;
         const y = row * step + cellGap / 2 + (cellSize - size) / 2;
         const lutIndex = Math.min(
-          lut.length - 1,
-          Math.round(drop.colorT * (lut.length - 1))
+          lutMax,
+          Math.round(drop.colorT * lutMax)
         );
         const color = lut[lutIndex];
 
         ctx.globalAlpha = amount * color.alpha;
-        ctx.fillStyle = color.css;
-        roundRectPath(ctx, x, y, size, size, Math.min(radius, size / 2));
-        ctx.fill();
+        if (tileAtlas) {
+          ctx.drawImage(
+            tileAtlas,
+            0,
+            lutIndex * tileSize,
+            tileSize,
+            tileSize,
+            x,
+            y,
+            size,
+            size
+          );
+        } else {
+          ctx.fillStyle = color.css;
+          roundRectPath(ctx, x, y, size, size, Math.min(cellRadius, size / 2));
+          ctx.fill();
+        }
       }
 
       ctx.globalAlpha = 1;
@@ -640,7 +779,10 @@
       lastTime = now;
 
       update(now, dt);
-      draw(now);
+      if (drawInterval <= 0 || now - lastDraw >= drawInterval) {
+        lastDraw = now;
+        draw(now);
+      }
 
       raf = window.requestAnimationFrame(frame);
     };
@@ -659,10 +801,26 @@
       raf = 0;
     };
 
+    let hostRect = null;
+    host.addEventListener(
+      "pointerenter",
+      () => {
+        hostRect = host.getBoundingClientRect();
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      "scroll",
+      () => {
+        hostRect = null;
+      },
+      { passive: true }
+    );
+
     const setPointer = (event) => {
-      const rect = host.getBoundingClientRect();
-      pointer.x = clamp(event.clientX - rect.left, 0, width);
-      pointer.y = clamp(event.clientY - rect.top, 0, height);
+      if (!hostRect) hostRect = host.getBoundingClientRect();
+      pointer.x = clamp(event.clientX - hostRect.left, 0, width);
+      pointer.y = clamp(event.clientY - hostRect.top, 0, height);
     };
 
     host.addEventListener(

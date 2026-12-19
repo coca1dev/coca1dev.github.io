@@ -17,6 +17,10 @@
   const ROW = 48;
   const DRAG_MIN = 4;
   const ZONE_PAD = 8;
+  const compact =
+    window.innerWidth <= 820 ||
+    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  const PHYSICS_INTERVAL = compact ? 32 : 0;
 
   const jitter = (index) => {
     const value = Math.sin(index * 12.9898 + 4.1414) * 43758.5453;
@@ -167,7 +171,9 @@
       drag: null,
       zone: null,
       liveTimer: 0,
-      popTimer: 0
+      popTimer: 0,
+      visible: true,
+      lastStep: 0
     };
 
     const measure = () => {
@@ -202,6 +208,7 @@
         Engine.clear(state.engine);
       }
       state.engine = null;
+      state.tick = null;
       state.bodies = [];
       state.walls = [];
       state.drag = null;
@@ -255,8 +262,16 @@
       root.setAttribute("data-live", "");
 
       const tick = (now) => {
+        state.raf = 0;
         if (!state.engine) return;
-        const delta = state.last ? Math.min(32, now - state.last) : 16;
+        if (document.hidden || !state.visible) return;
+        if (PHYSICS_INTERVAL && now - state.lastStep < PHYSICS_INTERVAL - 2) {
+          state.raf = requestAnimationFrame(tick);
+          return;
+        }
+        state.lastStep = now;
+
+        const delta = state.last ? Math.min(PHYSICS_INTERVAL ? 34 : 32, now - state.last) : 16;
         state.last = now;
         const seconds = (now - state.started) / 1000;
         const force = settings.drift * 0.00005 * Math.min(1, seconds / 2);
@@ -274,8 +289,34 @@
         writePositions();
         state.raf = requestAnimationFrame(tick);
       };
+      state.lastStep = 0;
+      state.tick = tick;
       state.raf = requestAnimationFrame(tick);
     };
+
+    const resumePhysics = () => {
+      if (!state.engine || state.raf || !state.visible || document.hidden || !state.tick) return;
+      state.last = 0;
+      state.lastStep = 0;
+      state.raf = requestAnimationFrame(state.tick);
+    };
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[entries.length - 1];
+          if (!entry) return;
+          state.visible = entry.isIntersecting;
+          if (state.visible) resumePhysics();
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(root);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) resumePhysics();
+    });
 
     const setOpen = (next) => {
       if (next === state.open) return;
@@ -313,16 +354,12 @@
       setOpen(false);
     };
 
-    const pointerPosition = (event) => {
-      const rect = itemsHost.getBoundingClientRect();
-      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
-    };
-
     const onDown = (event, index) => {
       if (!state.live || event.button !== 0) return;
       const body = state.bodies[index];
       if (!body) return;
-      const point = pointerPosition(event);
+      const rect = itemsHost.getBoundingClientRect();
+      const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
       state.drag = {
         index,
         id: event.pointerId,
@@ -330,7 +367,8 @@
         dy: body.position.y - point.y,
         sx: event.clientX,
         sy: event.clientY,
-        moved: false
+        moved: false,
+        rect
       };
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -351,7 +389,8 @@
       const body = state.bodies[index];
       const { w, h } = state.sizes[index];
       const zone = state.zone;
-      const point = pointerPosition(event);
+      const rect = drag.rect;
+      const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
       const x = Math.min(zone.right - w / 2, Math.max(zone.left + w / 2, point.x + drag.dx));
       const y = Math.min(zone.bottom - h / 2, Math.max(zone.top + h / 2, point.y + drag.dy));
       Body.setVelocity(body, { x: (x - body.position.x) * 0.6, y: (y - body.position.y) * 0.6 });

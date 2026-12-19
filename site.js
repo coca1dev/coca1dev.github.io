@@ -56,12 +56,24 @@
   }
 
   if (header) {
+    let headerScrolled = null;
+    let headerRaf = 0;
     const updateHeader = () => {
-      header.classList.toggle("is-scrolled", window.scrollY > 8);
+      headerRaf = 0;
+      const next = window.scrollY > 8;
+      if (next === headerScrolled) return;
+      headerScrolled = next;
+      header.classList.toggle("is-scrolled", next);
     };
 
     updateHeader();
-    window.addEventListener("scroll", updateHeader, { passive: true });
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!headerRaf) headerRaf = window.requestAnimationFrame(updateHeader);
+      },
+      { passive: true }
+    );
   }
 
   const process = document.querySelector("[data-process]");
@@ -135,8 +147,11 @@
         window.requestAnimationFrame(() => setProgress(ratio));
       };
 
+      let railRect = null;
+
       const stepFromPointer = (event) => {
-        const rect = rail.getBoundingClientRect();
+        if (!railRect) railRect = rail.getBoundingClientRect();
+        const rect = railRect;
         if (!rect.width) return;
 
         const position = (event.clientX - rect.left) / rect.width;
@@ -153,6 +168,7 @@
 
         dragging = false;
         pointerId = null;
+        railRect = null;
         rail.classList.remove("is-dragging");
         snapToStep();
 
@@ -164,6 +180,7 @@
       rail.addEventListener("pointerdown", (event) => {
         if (event.pointerType === "mouse" && event.button !== 0) return;
 
+        railRect = null;
         dragging = true;
         pointerId = event.pointerId;
         rail.classList.add("is-dragging");
@@ -184,9 +201,12 @@
         if (!dragging) return;
         dragging = false;
         pointerId = null;
+        railRect = null;
         rail.classList.remove("is-dragging");
         snapToStep();
       });
+      window.addEventListener("resize", () => { railRect = null; }, { passive: true });
+      window.addEventListener("scroll", () => { if (dragging) railRect = null; }, { passive: true });
 
       rail.addEventListener("keydown", (event) => {
         let next = currentStep;

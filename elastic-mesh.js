@@ -482,6 +482,10 @@ function initElasticMesh(container, options = {}) {
 
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   if (reduce) return null;
+  const compact =
+    (window.matchMedia?.('(pointer: coarse)').matches ?? false) || window.innerWidth <= 820;
+  const maxStepsPerFrame = compact ? 24 : 40;
+  const neighborWeights = new Float32Array([1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5]);
 
   const canvas = document.createElement('canvas');
   canvas.className = 'elastic-mesh-canvas';
@@ -701,7 +705,18 @@ function initElasticMesh(container, options = {}) {
           mesh.active[k] = state.ready && sampleSdf(px, py) > reach ? 1 : 0;
         }
       }
-      const neighbors = new Int32Array(count * 8).fill(-1);
+      const neighbors = new Int32Array(count * 8);
+      for (let k = 0; k < count; k++) {
+        const base = k * 8;
+        neighbors[base] = k;
+        neighbors[base + 1] = k;
+        neighbors[base + 2] = k;
+        neighbors[base + 3] = k;
+        neighbors[base + 4] = k;
+        neighbors[base + 5] = k;
+        neighbors[base + 6] = k;
+        neighbors[base + 7] = k;
+      }
       const offsets = [
         [-1, 0],
         [1, 0],
@@ -716,13 +731,14 @@ function initElasticMesh(container, options = {}) {
         for (let i = 0; i < cols; i++) {
           const k = j * cols + i;
           if (!mesh.active[k]) continue;
-          offsets.forEach(([di, dj], n) => {
-            const ni = i + di;
-            const nj = j + dj;
-            if (ni < 0 || nj < 0 || ni >= cols || nj >= rows) return;
+          const base = k * 8;
+          for (let n = 0; n < 8; n++) {
+            const ni = i + offsets[n][0];
+            const nj = j + offsets[n][1];
+            if (ni < 0 || nj < 0 || ni >= cols || nj >= rows) continue;
             const nk = nj * cols + ni;
-            if (mesh.active[nk]) neighbors[k * 8 + n] = nk;
-          });
+            if (mesh.active[nk]) neighbors[base + n] = nk;
+          }
         }
       }
       mesh.neighbors = neighbors;
@@ -997,13 +1013,14 @@ function initElasticMesh(container, options = {}) {
         let ay = -anchor * uy - damping * vy[k];
         let ad = -dentAnchor * dent[k] - dentDamping * dentV[k];
         const base = k * 8;
+        const dentK = dent[k];
         for (let n = 0; n < 8; n++) {
           const m = neighbors[base + n];
-          if (m < 0) continue;
-          const weight = n < 4 ? 1 : 0.5;
-          ax += couple * weight * (x[m] - restX[m] - ux);
-          ay += couple * weight * (y[m] - restY[m] - uy);
-          ad += dentCouple * weight * (dent[m] - dent[k]);
+          const weight = neighborWeights[n];
+          const cw = couple * weight;
+          ax += cw * (x[m] - restX[m] - ux);
+          ay += cw * (y[m] - restY[m] - uy);
+          ad += dentCouple * weight * (dent[m] - dentK);
         }
         if (pressPower > 0.001) {
           const dx = x[k] - hover.x;
@@ -1115,7 +1132,8 @@ function initElasticMesh(container, options = {}) {
       const s = settings;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, compact ? 1.5 : 2);
+      containerRect = null;
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
       if (width !== state.width || height !== state.height) {
@@ -1248,12 +1266,12 @@ function initElasticMesh(container, options = {}) {
         updateGrip(s);
         state.accumulator += dt;
         let steps = 0;
-        while (state.accumulator >= STEP && steps < 40) {
+        while (state.accumulator >= STEP && steps < maxStepsPerFrame) {
           energy = solve(STEP, s);
           state.accumulator -= STEP;
           steps++;
         }
-        if (steps === 40) state.accumulator = 0;
+        if (steps === maxStepsPerFrame) state.accumulator = 0;
         writeDynamic();
       }
       state.energy = energy;
@@ -1275,8 +1293,10 @@ function initElasticMesh(container, options = {}) {
       if (!raf && alive && visible && !document.hidden) raf = requestAnimationFrame(frame);
     };
 
-    const locatePointer = event => {
-      const rect = container.getBoundingClientRect();
+    let containerRect = null;
+    const locatePointer = (event, force = false) => {
+      if (!containerRect || force) containerRect = container.getBoundingClientRect();
+      const rect = containerRect;
       state.pointer.x = event.clientX - rect.left;
       state.pointer.y = event.clientY - rect.top;
       state.pointer.inside =
@@ -1284,12 +1304,13 @@ function initElasticMesh(container, options = {}) {
     };
 
     const onPointerMove = event => {
+      if (!visible && !state.pointer.down) return;
       locatePointer(event);
       wake();
     };
 
     const onPointerDown = event => {
-      locatePointer(event);
+      locatePointer(event, true);
       if (!state.ready || !onSurface(state.pointer.x, state.pointer.y)) return;
       const s = settings;
       state.pointer.down = true;
@@ -1303,7 +1324,7 @@ function initElasticMesh(container, options = {}) {
 
     const onPointerUp = event => {
       if (!state.pointer.down) return;
-      locatePointer(event);
+      locatePointer(event, true);
       const s = settings;
       const moved = Math.hypot(state.pointer.x - state.pointer.startX, state.pointer.y - state.pointer.startY);
       const quick = performance.now() - state.pointer.startTime < 260;
@@ -1323,6 +1344,10 @@ function initElasticMesh(container, options = {}) {
       wake();
     };
 
+    const onScroll = () => {
+      containerRect = null;
+    };
+
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
@@ -1339,6 +1364,7 @@ function initElasticMesh(container, options = {}) {
     window.addEventListener('pointercancel', onPointerUp);
     container.addEventListener('pointerleave', onPointerLeave);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('scroll', onScroll, { passive: true });
     resize();
 
     instance.refresh = () => {
@@ -1364,6 +1390,7 @@ function initElasticMesh(container, options = {}) {
       window.removeEventListener('pointercancel', onPointerUp);
       container.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('scroll', onScroll);
       gl.deleteBuffer(restBuffer);
       gl.deleteBuffer(dynamicBuffer);
       gl.deleteBuffer(indexBuffer);

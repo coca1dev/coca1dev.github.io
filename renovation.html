@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'sha256-gTtVmoxdFQkSNBC/QDVsTrwuvkoe1+oGAWS9QwqO1lw='; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'sha256-eq40RmuARNNb/8F+5oCo2hNgxfF6dUCk+hcUx2lpjxY='; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#15120F">
 <meta name="description" content="МЕТРАЖ — учебный концепт сайта ремонта квартир под ключ в Москве: проект, черновые и чистовые работы, сдача по акту. Цифры и проекты вымышленные.">
@@ -362,6 +362,10 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const small = () => innerWidth <= 820 || innerHeight > innerWidth;
+const COMPACT = small();
+const heroEl = $('#hero'), copyAEl = $('#copyA'), copyBEl = $('#copyB');
+const measureTasks = [];
+let VW = innerWidth, VH = innerHeight;
 
 const IMG = {
   plate: 'images/renovation/hero-sketch.webp',
@@ -430,10 +434,11 @@ const MP4BOX = ${JSON.stringify(MP4BOX_URL)};
 importScripts(MP4BOX);
 const ENC_SRC = ${JSON.stringify(ENC_SRC)};
 onmessage = async (e) => {
-  const { url, cw, ch } = e.data;
+  const { url, cw, ch, workers } = e.data;
   try {
     const encURL = URL.createObjectURL(new Blob([ENC_SRC], { type: 'text/javascript' }));
-    const encs = Array.from({ length: 4 }, () => new Worker(encURL)); let out = 0;
+    const count = Math.max(1, workers || 4);
+    const encs = Array.from({ length: count }, () => new Worker(encURL)); let out = 0;
     encs.forEach(w => w.onmessage = m => { out--; postMessage(m.data); });
     const buf = await (await fetch(url, { mode: 'cors' })).arrayBuffer(); buf.fileStart = 0;
     const mp4 = MP4Box.createFile(); let track = null; const samples = [];
@@ -448,7 +453,7 @@ onmessage = async (e) => {
     const ds = new DataStream(undefined, 0, DataStream.BIG_ENDIAN); box.write(ds); const desc = new Uint8Array(ds.buffer, 8);
     let n = 0; const pend = [];
     const dec = new VideoDecoder({
-      output: f => { const i = n++; out++; pend.push(createImageBitmap(f).then(bmp => { f.close(); encs[i % 4].postMessage({ i, bmp, cw, ch }, [bmp]); })); },
+      output: f => { const i = n++; out++; pend.push(createImageBitmap(f).then(bmp => { f.close(); encs[i % count].postMessage({ i, bmp, cw, ch }, [bmp]); })); },
       error: err => postMessage({ err: String(err) }) });
     dec.configure({ codec: track.codec, codedWidth: track.video.width, codedHeight: track.video.height, description: desc });
     const wait = () => new Promise(r => setTimeout(r, 4));
@@ -471,23 +476,26 @@ function loadBuild() {
     if (m.blob) { build.slots[m.i] = m.blob; while (build.slots[build.avail]) build.avail++; build.frames = build.slots; build.ready = build.avail > 4; }
     if (m.done || m.err) { build.done = true; if (m.err) console.warn('build clip', m.err); w.terminate(); } };
   w.onerror = e => { build.done = true; console.warn('build worker', e.message); };
-  w.postMessage({ url: CLIP, cw: small() ? 1280 : 1600, ch: small() ? 720 : 900 });
+  w.postMessage({ url: CLIP, cw: small() ? 1280 : 1600, ch: small() ? 720 : 900, workers: COMPACT ? 2 : 4 });
 }
 loadBuild();
 
-let RW = 0, RH = 0; const CACHE = small() ? 48 : 96, AHEAD = small() ? 16 : 30;
+let RW = 0, RH = 0, HCvW = 0, HCvH = 0;
+const CACHE = COMPACT ? 24 : 96, AHEAD = COMPACT ? 10 : 30;
+const MAX_INFLIGHT = COMPACT ? 3 : 6;
+const MAX_LIST = CACHE - (COMPACT ? 8 : 16);
 let inflight = 0, wantList = [];
 function startDecode(q) {
   const e = { b: null }; build.bmp.set(q, e); inflight++;
   createImageBitmap(build.frames[q]).then(b => { inflight--; if (build.bmp.get(q) === e) e.b = b; else b.close(); pump(); }, () => { inflight--; if (build.bmp.get(q) === e) build.bmp.delete(q); pump(); });
   while (build.bmp.size > CACHE) { const k = build.bmp.keys().next().value, o = build.bmp.get(k); if (o.b && o.b !== lastBmp) o.b.close(); build.bmp.delete(k); }
 }
-function pump() { for (const q of wantList) { if (inflight >= 6) break; if (q < build.avail && !build.bmp.has(q)) startDecode(q); } }
+function pump() { for (const q of wantList) { if (inflight >= MAX_INFLIGHT) break; if (q < build.avail && !build.bmp.has(q)) startDecode(q); } }
 function want(list) { wantList = list; for (let k = list.length - 1; k >= 0; k--) { const e = build.bmp.get(list[k]); if (e) { build.bmp.delete(list[k]); build.bmp.set(list[k], e); } } pump(); }
 function bitmap(i) { const e = build.bmp.get(i); return e ? e.b : null; }
 let lastBmp = null, drawnKey = '';
 function drawBuild(t, travel, tTo) {
-  const W = Math.round(cv.clientWidth), Hh = Math.round(cv.clientHeight);
+  const W = HCvW || Math.round(cv.clientWidth), Hh = HCvH || Math.round(cv.clientHeight);
   if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; drawnKey = ''; }
   if (!build.ready) return false;
   const s = Math.max(W / 1600, Hh / 900), rw = Math.round(1600 * s), rh = Math.round(900 * s);
@@ -495,7 +503,7 @@ function drawBuild(t, travel, tTo) {
   const fps = build.fps || 24;
   const n = build.avail, f = clamp(t * fps, 0, n - 1), i = Math.floor(f), j = Math.min(n - 1, i + 1), mix = f - i;
   const ti = Math.round(clamp(tTo * fps, 0, n - 1)), dir = ti >= i ? 1 : -1;
-  const list = [], m = Math.min(Math.abs(ti - i) + AHEAD, CACHE - 16);
+  const list = [], m = Math.min(Math.abs(ti - i) + AHEAD, MAX_LIST);
   for (let k = 0; k <= m; k++) { const q = i + dir * k; if (q >= 0 && q < n) list.push(q); if (k > 0 && k <= 3) { const r = i - dir * k; if (r >= 0 && r < n) list.push(r); } }
   want(list);
   const a = bitmap(i), b = bitmap(j), A = a || lastBmp;
@@ -505,18 +513,36 @@ function drawBuild(t, travel, tTo) {
   if (key === drawnKey) return true; drawnKey = key;
   const dx = Math.round((W - RW) * ax), dy = Math.round((Hh - RH) / 2);
   cx.globalAlpha = 1; cx.drawImage(A, dx, dy, RW, RH);
-  if (a) { if (lastBmp && lastBmp !== a && ![...build.bmp.values()].some(o => o.b === lastBmp)) lastBmp.close(); lastBmp = a; if (b && mix > .02) { cx.globalAlpha = mix; cx.drawImage(b, dx, dy, RW, RH); cx.globalAlpha = 1; } }
+  if (a) {
+    if (lastBmp && lastBmp !== a) {
+      let kept = false;
+      for (const o of build.bmp.values()) { if (o.b === lastBmp) { kept = true; break; } }
+      if (!kept) lastBmp.close();
+    }
+    lastBmp = a;
+    if (b && mix > .02) { cx.globalAlpha = mix; cx.drawImage(b, dx, dy, RW, RH); cx.globalAlpha = 1; }
+  }
   return true;
 }
+let heroTop = 0, heroHeight = 0, heroSpan = 1, heroScrims = true;
+measureTasks.push(function () {
+  heroTop = heroEl.getBoundingClientRect().top + scrollY;
+  heroHeight = heroEl.offsetHeight;
+  heroSpan = Math.max(1, heroHeight - VH);
+  HCvW = Math.round(cv.clientWidth);
+  HCvH = Math.round(cv.clientHeight);
+  heroScrims = getComputedStyle(scrimL).display !== 'none';
+  drawnKey = '';
+});
 
 const T_BUILD = 6.0, T_END = 8.6, MAX_SPEED = 4;
 const sToT = s => s < .42 ? T_BUILD * (s / .42) : T_BUILD + (T_END - T_BUILD) * ((s - .42) / .58);
 let cvShown = null, warmed = false, heroP = 0, copyBOn = false, copyAOn = false, tShow = 0, lastNow = 0;
-function heroFrame(now) {
+let cScrimLOp = null, cScrimLVis = null, cScrimROp = null, cScrimRVis = null, cCopyAOp = null, cCopyAFilter = null;
+function heroFrame(now, y) {
   const dt = clamp((now - (lastNow || now)) / 1000, 0, .05); lastNow = Math.max(now, lastNow);
-  const hero = $('#hero'), r = hero.getBoundingClientRect(), span = hero.offsetHeight - innerHeight;
-  if (r.bottom < -50) return;
-  const raw = clamp(-r.top / span);
+  if (heroTop + heroHeight - y < -50) return false;
+  const raw = clamp(-(heroTop - y) / heroSpan);
   heroP = clamp(raw / .82);
   const tTarget = sToT(heroP);
   const fps = build.fps || 24;
@@ -530,14 +556,26 @@ function heroFrame(now) {
   if (shown !== cvShown) { cvShown = shown; cv.style.opacity = shown ? 1 : 0; cv.style.visibility = shown ? 'visible' : 'hidden';
     plate.style.visibility = shown ? 'hidden' : 'visible'; }
   if (!shown && (build.avail >= Math.round(fps * 2.5) || build.done) && !warmed) { warmed = true; want(Array.from({ length: Math.round(fps * 2.5) }, (_, q) => q)); }
-  const so = 1 - clamp((tShow - 1.2) / 2); scrimL.style.opacity = so.toFixed(3); scrimL.style.visibility = so > 0 ? 'visible' : 'hidden';
-  const sr = clamp((heroP - .5) / .1); scrimR.style.opacity = sr.toFixed(3); scrimR.style.visibility = sr > 0 ? 'visible' : 'hidden';
+  if (heroScrims) {
+    const so = 1 - clamp((tShow - 1.2) / 2); const soStr = so.toFixed(3);
+    if (soStr !== cScrimLOp) { cScrimLOp = soStr; scrimL.style.opacity = soStr; }
+    const soVis = so > 0 ? 'visible' : 'hidden';
+    if (soVis !== cScrimLVis) { cScrimLVis = soVis; scrimL.style.visibility = soVis; }
+    const sr = clamp((heroP - .5) / .1); const srStr = sr.toFixed(3);
+    if (srStr !== cScrimROp) { cScrimROp = srStr; scrimR.style.opacity = srStr; }
+    const srVis = sr > 0 ? 'visible' : 'hidden';
+    if (srVis !== cScrimRVis) { cScrimRVis = srVis; scrimR.style.visibility = srVis; }
+  }
   const a = 1 - clamp((heroP - .47) / .09);
-  const A = $('#copyA'); A.style.opacity = a; A.style.filter = a < 1 ? `blur(${(1 - a) * 6}px)` : '';
+  const aStr = a <= 0.001 ? '0' : a >= .999 ? '1' : a.toFixed(3);
+  if (aStr !== cCopyAOp) { cCopyAOp = aStr; copyAEl.style.opacity = aStr; }
+  const blur = a < 1 ? `blur(${((1 - a) * 6).toFixed(2)}px)` : '';
+  if (blur !== cCopyAFilter) { cCopyAFilter = blur; copyAEl.style.filter = blur; }
   const wantA = introDone && heroP < .44;
-  if (wantA && !copyAOn) { copyAOn = true; charsIn(A, true); } else if (!wantA && heroP > .56 && copyAOn) { copyAOn = false; charsIn(A, false); }
+  if (wantA && !copyAOn) { copyAOn = true; charsIn(copyAEl, true); } else if (!wantA && heroP > .56 && copyAOn) { copyAOn = false; charsIn(copyAEl, false); }
   const wantB = heroP > .58;
-  if (wantB !== copyBOn) { copyBOn = wantB; $('#copyB').classList.toggle('on', wantB); charsIn($('#copyB'), wantB); }
+  if (wantB !== copyBOn) { copyBOn = wantB; copyBEl.classList.toggle('on', wantB); charsIn(copyBEl, wantB); }
+  return tShow !== tGoal || (!build.done && tShow < tTarget - .0005);
 }
 
 // ---------- reveal on view ----------
@@ -560,13 +598,36 @@ PROJECTS.forEach((p, i) => {
   track.appendChild(s); coverBg(s.querySelector('.card'), p.img);
 });
 const slides = $$('.slide');
+const galleryEl = $('#gallery'), progBarEl = $('#progBar');
+const slideCards = slides.map(s => s.querySelector('.card'));
+const slideTxts = slides.map(s => s.querySelector('.txt'));
+const slideCardCenters = [], slideFlip = [];
+let galleryTop = 0, galleryHeight = 1, galleryPitch = 1, galleryTravel = 0, galleryRest = 0, lastGalleryP = -1;
+measureTasks.push(function () {
+  galleryPitch = Math.max(1, slides[0].offsetWidth);
+  galleryTravel = galleryPitch * (PROJECTS.length - 1);
+  const want = VH + galleryTravel * (small() ? 1.1 : 1);
+  if (Math.abs(galleryEl.offsetHeight - want) > 2) galleryEl.style.height = want + 'px';
+  galleryHeight = galleryEl.offsetHeight;
+  galleryTop = galleryEl.getBoundingClientRect().top + scrollY;
+  slides.forEach((s, i) => {
+    const card = slideCards[i];
+    slideCardCenters[i] = card.offsetLeft + card.offsetWidth / 2;
+    slideFlip[i] = null;
+  });
+  galleryRest = slideCardCenters[0];
+  lastGalleryP = -1;
+});
 const GL = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ!<>-_\\/[]{}=+*^?#';
 function scramble(h) {
   const html = h.dataset.name;
   if (RM) { h.innerHTML = html; return; }
   const parts = html.split('<br>'), total = parts.join('').length, t0 = performance.now(), D = 340;
   cancelAnimationFrame(h._raf);
-  const tick = now => { const k = clamp((now - t0) / D); let n = 0;
+  const tick = now => {
+    if (COMPACT && now - (h._lt || 0) < 32) { h._raf = requestAnimationFrame(tick); return; }
+    h._lt = now;
+    const k = clamp((now - t0) / D); let n = 0;
     h.innerHTML = parts.map(w => [...w].map(c => { const done = (n++ / total) < k * 1.15 - .1; return done ? c : `<span style="opacity:.55">${GL[(Math.random() * GL.length) | 0]}</span>`; }).join('')).join('<br>');
     h.style.textShadow = k < 1 ? `${(1 - k) * 3}px 0 rgba(242,238,232,.35)` : '';
     if (k < 1) h._raf = requestAnimationFrame(tick); else h.innerHTML = html; };
@@ -575,32 +636,37 @@ function scramble(h) {
 function countTo(el, v) {
   if (RM) { el.textContent = fmt(v); return; }
   const t0 = performance.now(), D = 1000; cancelAnimationFrame(el._raf);
-  const tick = now => { const k = clamp((now - t0) / D);
-    if (k < 1) { const digits = fmt(v).replace(/\d/g, (d, i) => (i / 12 < k ? d : (Math.random() * 10) | 0)); el.textContent = digits; el._raf = requestAnimationFrame(tick); }
+  const tick = now => {
+    const k = clamp((now - t0) / D);
+    if (k < 1) {
+      if (COMPACT && now - (el._lt || 0) < 32) { el._raf = requestAnimationFrame(tick); return; }
+      el._lt = now;
+      const digits = fmt(v).replace(/\d/g, (d, i) => (i / 12 < k ? d : (Math.random() * 10) | 0)); el.textContent = digits; el._raf = requestAnimationFrame(tick);
+    }
     else el.textContent = fmt(v); };
   el._raf = requestAnimationFrame(tick);
 }
 let activeSlide = -1;
-function galleryFrame() {
-  const g = $('#gallery'), sm = small();
-  const pitch = slides[0].offsetWidth, travel = pitch * (PROJECTS.length - 1);
-  const want = innerHeight + travel * (sm ? 1.1 : 1);
-  if (Math.abs(g.offsetHeight - want) > 2) g.style.height = want + 'px';
-  const r = g.getBoundingClientRect(); if (r.bottom < -100 || r.top > innerHeight + 100) return;
-  const p = clamp(-r.top / (g.offsetHeight - innerHeight));
-  const x = -p * travel;
-  const c0 = slides[0].querySelector('.card'), rest = c0.offsetLeft + c0.offsetWidth / 2;
+function galleryFrame(y) {
+  const rTop = galleryTop - y;
+  if (rTop + galleryHeight < -100 || rTop > VH + 100) return;
+  const p = clamp(-rTop / Math.max(1, galleryHeight - VH));
+  if (p === lastGalleryP) return;
+  lastGalleryP = p;
+  const x = -p * galleryTravel;
   slides.forEach((s, i) => {
-    const sx = i * pitch + x; s.style.transform = `translate3d(${sx}px,0,0)`;
-    const card = s.querySelector('.card'), cl = card.offsetLeft + card.offsetWidth / 2 + sx;
-    const d = (cl - rest) / innerWidth;
+    const sx = i * galleryPitch + x; s.style.transform = `translate3d(${sx}px,0,0)`;
+    const card = slideCards[i], cl = slideCardCenters[i] + sx;
+    const d = (cl - galleryRest) / VW;
     const rot = clamp(d < 0 ? d * 120 : d * 70, -62, 32);
-    card.style.transform = `perspective(${innerWidth * .9}px) rotateY(${rot}deg)`; card.style.transformOrigin = d < 0 ? '100% 50%' : '0% 50%';
-    s.querySelector('.txt').style.opacity = clamp(1 - Math.abs((i * pitch + x) / pitch) * 1.1, .12, 1);
+    card.style.transform = `perspective(${VW * .9}px) rotateY(${rot}deg)`;
+    const flip = d < 0;
+    if (slideFlip[i] !== flip) { slideFlip[i] = flip; card.style.transformOrigin = flip ? '100% 50%' : '0% 50%'; }
+    slideTxts[i].style.opacity = clamp(1 - Math.abs((i * galleryPitch + x) / galleryPitch) * 1.1, .12, 1);
   });
-  $('#progBar').style.width = (p * 100) + '%';
+  progBarEl.style.width = (p * 100) + '%';
   const a = Math.round(p * (PROJECTS.length - 1));
-  if (a !== activeSlide && r.top < innerHeight * .5 && r.bottom > innerHeight * .5) {
+  if (a !== activeSlide && rTop < VH * .5 && rTop + galleryHeight > VH * .5) {
     activeSlide = a; const s = slides[a]; scramble(s.querySelector('h3')); countTo(s.querySelector('.val'), PROJECTS[a].value);
   }
 }
@@ -633,20 +699,45 @@ function setStage(k) {
   requestAnimationFrame(() => requestAnimationFrame(() => lay.classList.add('go')));
   setTimeout(() => { $$('#pcard .lay').slice(0, -1).forEach(o => { o.remove(); }); }, 420);
 }
-function processFrame() {
-  const pr = $('#process').getBoundingClientRect(); if (pr.bottom < 0 || pr.top > innerHeight) return;
-  const st = $$('.stage'); let best = 0, bd = 1e9;
-  st.forEach((s, i) => { const r = s.getBoundingClientRect(), c = small() ? r.top + innerHeight * .7 : r.top + r.height / 2, d = Math.abs(c - innerHeight / 2); if (d < bd) { bd = d; best = i; } });
+const processEl = $('#process');
+const stageEls = $$('.stage');
+const stageDocTop = [], stageHeights = [];
+let processTop = 0, processHeight = 0;
+measureTasks.push(function () {
+  processTop = processEl.getBoundingClientRect().top + scrollY;
+  processHeight = processEl.offsetHeight;
+  stageEls.forEach((s, i) => { stageDocTop[i] = s.getBoundingClientRect().top + scrollY; stageHeights[i] = s.offsetHeight; });
+});
+function processFrame(y) {
+  const rTop = processTop - y;
+  if (rTop + processHeight < 0 || rTop > VH) return;
+  const sm = small();
+  let best = 0, bd = 1e9;
+  for (let i = 0; i < stageEls.length; i++) {
+    const top = stageDocTop[i] - y;
+    const c = sm ? top + VH * .7 : top + stageHeights[i] / 2;
+    const d = Math.abs(c - VH / 2);
+    if (d < bd) { bd = d; best = i; }
+  }
   setStage(best);
 }
 
 // ---------- band ----------
-coverBg($('#bandImg'), IMG.band);
-function bandFrame() {
-  const b = $('#band'), r = b.getBoundingClientRect();
-  if (r.bottom < 0 || r.top > innerHeight) return;
-  $('#bandImg').style.transform = `translate3d(0,${r.top * .05}px,0)`;
-  $('#bandWash').style.opacity = .55 * (1 - clamp((innerHeight - r.top) / (innerHeight * .75)));
+const bandEl = $('#band'), bandImgEl = $('#bandImg'), bandWashEl = $('#bandWash');
+let bandTop = 0, bandHeight = 0, lastBandT = null, lastBandOp = null;
+measureTasks.push(function () {
+  bandTop = bandEl.getBoundingClientRect().top + scrollY;
+  bandHeight = bandEl.offsetHeight;
+  lastBandT = null; lastBandOp = null;
+});
+coverBg(bandImgEl, IMG.band);
+function bandFrame(y) {
+  const rTop = bandTop - y;
+  if (rTop + bandHeight < 0 || rTop > VH) return;
+  const tStr = (rTop * .05).toFixed(2);
+  if (tStr !== lastBandT) { lastBandT = tStr; bandImgEl.style.transform = `translate3d(0,${tStr}px,0)`; }
+  const op = (.55 * (1 - clamp((VH - rTop) / (VH * .75)))).toFixed(3);
+  if (op !== lastBandOp) { lastBandOp = op; bandWashEl.style.opacity = op; }
 }
 
 // ---------- loop ----------
@@ -659,7 +750,32 @@ let lenis = null;
   document.head.appendChild(s);
 })();
 const safe = (f, ...a) => { try { f(...a); } catch (e) { console.warn(e); } };
-function frame(now) { requestAnimationFrame(frame); if (lenis) safe(t => lenis.raf(t), now); safe(heroFrame, now); safe(galleryFrame); safe(processFrame); safe(bandFrame); }
+const safeRet = (f, ...a) => { try { return !!f(...a); } catch (e) { console.warn(e); return false; } };
+let lastFrameY = -1, heroBusy = true, prevBuildDone = false, measureRaf = 0;
+function measureAll() {
+  VW = innerWidth; VH = innerHeight;
+  for (let i = 0; i < measureTasks.length; i++) measureTasks[i]();
+  lastFrameY = -1; heroBusy = true;
+}
+function scheduleMeasure() {
+  if (measureRaf) return;
+  measureRaf = requestAnimationFrame(function () { measureRaf = 0; measureAll(); });
+}
+addEventListener('resize', scheduleMeasure, { passive: true });
+addEventListener('load', scheduleMeasure);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleMeasure);
+measureAll();
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  if (lenis) safe(t => lenis.raf(t), now);
+  const y = window.scrollY || window.pageYOffset || 0;
+  const yChanged = y !== lastFrameY;
+  if (yChanged) lastFrameY = y;
+  const buildChanged = build.done !== prevBuildDone; prevBuildDone = build.done;
+  if (yChanged || heroBusy || buildChanged) heroBusy = safeRet(heroFrame, now, y);
+  if (yChanged) { safe(galleryFrame, y); safe(processFrame, y); safe(bandFrame, y); }
+}
 requestAnimationFrame(frame);
 </script>
 </body>

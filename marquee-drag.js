@@ -22,6 +22,10 @@
     }
 
     const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const compact =
+      window.innerWidth <= 820 ||
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    const APPLY_INTERVAL = compact ? 32 : 0;
     const DURATION = 44;
     const FRICTION = 0.32;
     const MAX_THROW = 760;
@@ -37,7 +41,9 @@
       hover: false,
       autoFactor: reduceQuery.matches ? 0 : 1,
       raf: 0,
-      last: 0
+      last: 0,
+      lastApply: 0,
+      visible: true
     };
 
     const clamp = (value, min, max) => (value < min ? min : value > max ? max : value);
@@ -60,6 +66,10 @@
 
     const frame = (now) => {
       state.raf = 0;
+      if (!state.visible || document.hidden) {
+        state.last = 0;
+        return;
+      }
 
       const delta = state.last ? Math.min((now - state.last) / 1000, 0.05) : 1 / 60;
       state.last = now;
@@ -76,7 +86,10 @@
       }
 
       wrap();
-      apply();
+      if (!APPLY_INTERVAL || state.dragging || now - state.lastApply >= APPLY_INTERVAL - 2) {
+        state.lastApply = now;
+        apply();
+      }
 
       const moving =
         state.dragging ||
@@ -194,6 +207,23 @@
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(marquee);
     resizeObserver.observe(originalGroup);
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[entries.length - 1];
+          if (!entry) return;
+          state.visible = entry.isIntersecting;
+          if (state.visible) wake();
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(marquee);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) wake();
+    });
 
     wake();
   };
