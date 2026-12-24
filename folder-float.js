@@ -91,8 +91,19 @@
 
     if (Engine && !reduce) root.setAttribute("data-physics", "");
 
-    const available = root.parentElement ? root.parentElement.clientWidth : 300;
-    const width = Math.min(300, Math.max(220, available - 40));
+    const parent = root.parentElement;
+    const available = parent ? parent.clientWidth : 300;
+    const inRow =
+      parent &&
+      parent.classList.contains("works-cards") &&
+      window.innerWidth > 900;
+    const count = inRow ? parent.querySelectorAll(":scope > .folder-float").length : 1;
+    let width = Math.min(300, Math.max(220, available - 40));
+    if (inRow && count > 1) {
+      /* Ряд папок: учитываем перекрытие соседних карточек (margin-left в style.css). */
+      const overlap = Math.min(32, Math.max(12, window.innerWidth * 0.015));
+      width = Math.min(300, Math.max(180, Math.floor((available + (count - 1) * overlap) / count) - 12));
+    }
     const spread = Math.min(190, Math.round(width * 0.63));
 
     const settings = {
